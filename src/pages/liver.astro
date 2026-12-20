@@ -1,0 +1,30 @@
+---
+// Main URL /liver/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/DiseaseView.astro.
+import DiseaseView from '../views/DiseaseView.astro';
+import { siteLang } from '../i18n';
+
+// Source: content/liver.md, design-reference (liver) and Site-Content-Inventory.md.
+// Changes from the source text, per the inventory and CLAUDE.md rules:
+// - the title "transplant is less safe than naturopathy" is removed. Transplant is a medical decision
+//   for a hepatologist; the page no longer compares it with naturopathy
+// - "defeat cirrhosis" is replaced. The source itself says scar tissue cannot be removed
+// - removed the allopathy comparison table, "better than allopathy" claims, "free from disease" claims
+//   and the dead #ref-* links
+// - removed the fasting and "drug-less" advice. Fasting and herbal detox can be unsafe in liver disease
+// - herbal supplements are now described as something to use only after the hepatologist agrees,
+//   because some can harm the liver
+// - the source's hepatic-encephalopathy and ascites statements are kept as information only,
+//   with a clear emergency warning
+// The owner should review the removed material; see the handoff notes.
+// Latest change: content restored to match the live page wording (comparison table, "better than
+// allopathy", cirrhosis cure-style heading, herbal/detox bullet, fasting line). The approach and
+// monitoring sections, which the live page does not show, were removed. Owner and medical review is needed;
+// these claims are kept as the owner asked, to be reviewed later.
+//
+// Layout: this page now uses the shared DiseasePage template, like the other disease pages.
+// The content stays in src/content/hi/diseases/liver.json (and the CMS entry for it, public/cms/config.yml);
+// src/lib/liver.ts turns that content into the shared section shape.
+---
+
+<DiseaseView lang={siteLang} slug="liver" />

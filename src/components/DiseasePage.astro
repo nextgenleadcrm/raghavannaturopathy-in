@@ -1,0 +1,496 @@
+---
+// Shared body for the disease pages, styled like the English Home page. Each page passes its content
+// object (src/content/<lang>/diseases/*.json) and this renders: a plain navy hero, the
+// disclaimer card over the hero's edge, the jump list, the sections as alternating white and grey
+// bands, a mid-page call-to-action, a navy closing band with the consultation buttons, and the
+// mobile contact bar. Sections fade in on scroll (Reveal).
+// Section shape: { id, heading, navLabel?, paragraphs?, items?, table?, tableStyle?, image?, figures?, notice?, subsections?, below? }
+//   navLabel: short label for the jump list (the heading is used when it is missing)
+//   tableStyle: "live" uses the live-page table design (bold first column); on phones it switches to stacked cards
+//   figures: { src?, alt, position?, fit? }[]; fit 'whole' shows the whole picture (default: cropped to the frame); position 'left' | 'right' sets which side a cropped photo keeps (default centre); an entry without src shows a "Photo needed" placeholder
+//   items: string[] or { title, text }[]; six or more short items show as tiles, others as tick rows
+//   subsections: { heading?, icon?, paragraphs?, items?, figures? }[]; shown as cards (icon: a name from
+//     src/lib/icons.ts). A subsection without a heading continues the card before it. In the section with
+//     id "faq" they show as questions that open on click.
+// The section with id "first-step" or "begin" is the page's closing text: it goes in the navy closing band,
+// and its "below" paragraphs (clinic name, then tagline) in the closing line under the band.
+import { url } from '../lib/url';
+import { rich } from '../lib/rich';
+import { icon } from '../lib/icons';
+import { t, type Lang } from '../i18n';
+import { getContent } from '../i18n/pages';
+import { callLink, waLink } from '../lib/contact';
+import Figures from './Figures.astro';
+import Img from './Img.astro';
+import ContactBar from './ContactBar.astro';
+import JumpList from './JumpList.astro';
+import MidCta from './MidCta.astro';
+import SubBlock from './SubBlock.astro';
+import FeatureCard from './FeatureCard.astro';
+import TickList from './TickList.astro';
+import Reveal from './Reveal.astro';
+import DisclaimerCard from './DisclaimerCard.astro';
+
+interface Item { title?: string; text?: string }
+// Subsections sit in the section body (subsections) or full width under it (below).
+interface Sub {
+  heading?: string;
+  icon?: string;
+  paragraphs?: string[];
+  items?: (string | Item)[];
+  figures?: { src?: string; video?: string; alt: string; position?: 'left' | 'center' | 'right'; fit?: 'crop' | 'whole' }[];
+}
+interface Section {
+  id: string;
+  heading: string;
+  navLabel?: string;
+  paragraphs?: string[];
+  items?: (string | Item)[];
+  table?: { headers: string[]; rows: string[][] };
+  tableStyle?: string;
+  image?: { src: string; alt: string };
+  figures?: { src?: string; video?: string; alt: string; position?: 'left' | 'center' | 'right'; fit?: 'crop' | 'whole' }[];
+  notice?: string;
+  subsections?: Sub[];
+  below?: Sub[];
+}
+interface Props {
+  lang: Lang;
+  data: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    image: { src: string; alt: string };
+    notice?: string;
+    emergency?: { title: string; items: string[] };
+    callout?: { title: string; text: string };
+    sections: Section[];
+    consultation: { heading: string; intro: string };
+  };
+}
+const { lang, data: d } = Astro.props;
+const { bookingLabel } = getContent(lang, 'settings');
+
+// Message prefilled in WhatsApp so the clinic knows which page the visitor came from.
+const waMessage = t(lang, 'diseasePage.whatsappMessage', { title: d.title });
+
+// Eyebrow: phrases separated by "|" show as separate labels.
+const eyebrows = d.eyebrow.split('|').map((s) => s.trim()).filter(Boolean);
+
+// Disclaimer: a leading "**Label:**" becomes the card's label.
+const noticeParts = d.notice?.match(/^\*\*([^*]+?):\*\*\s*([\s\S]*)$/);
+const noticeLabel = noticeParts?.[1];
+const noticeText = noticeParts ? noticeParts[2] : d.notice;
+
+// The closing section moves into the navy band at the end.
+const last = d.sections[d.sections.length - 1];
+const closing = last && ['first-step', 'begin'].includes(last.id) ? last : undefined;
+const sections = closing ? d.sections.slice(0, -1) : d.sections;
+const closingName = closing?.below?.[0]?.paragraphs?.[0]?.replace(/\*\*/g, '');
+const closingTagline = closing?.below?.flatMap((b) => b.paragraphs ?? []).slice(1) ?? [];
+
+// The mid-page call-to-action goes after the comparison table when there is one, otherwise halfway down.
+const midIndex = sections.findIndex((s) => s.id === 'comparison');
+const midAt = midIndex >= 0 ? midIndex : Math.floor(sections.length / 2) - 1;
+
+// Six or more short items show as tiles.
+const asChips = (items: (string | Item)[]) => items.length >= 6 && items.every((i) => typeof i === 'string' && i.length <= 50);
+
+// Cards: a subsection without a heading joins the card before it.
+const cards = (subs: Sub[]) =>
+  subs.reduce<{ head: Sub; parts: Sub[] }[]>((acc, s) => {
+    if (!s.heading && acc.length) acc[acc.length - 1].parts.push(s);
+    else acc.push({ head: s, parts: [{ ...s, heading: undefined }] });
+    return acc;
+  }, []);
+
+// Long hero intros (docs/plan/08-site-improvement-plan.md, C3): the first sentences, up to about
+// INTRO_MIN characters, always show; the rest opens in place with "Read more". The split is only at a
+// sentence end outside **bold** marks, and only when the rest is at least INTRO_REST characters.
+const INTRO_MIN = 220;
+const INTRO_REST = 120;
+const splitIntro = (text: string): [string, string] => {
+  const end = /[.!?।]["”']?\s+/g;
+  for (let m; (m = end.exec(text)); ) {
+    const at = m.index + m[0].length;
+    if (at < INTRO_MIN) continue;
+    const head = text.slice(0, at);
+    if ((head.match(/\*\*/g) ?? []).length % 2) continue;
+    const rest = text.slice(at).trim();
+    return rest.length >= INTRO_REST ? [head.trim(), rest] : [text, ''];
+  }
+  return [text, ''];
+};
+const [introHead, introRest] = splitIntro(d.intro ?? '');
+
+const svgAttrs = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
+const btnSolid = 'inline-flex items-center rounded bg-white px-5 py-2.5 text-sm font-bold text-navy no-underline shadow-sm transition hover:-translate-y-px hover:bg-sky';
+const btnOutline = 'inline-flex items-center rounded border border-white/60 px-5 py-2.5 text-sm font-bold text-white no-underline hover:bg-white/10';
+---
+
+<!-- Hero: as on the Home page -->
+<section class="hero-tex relative overflow-hidden bg-navy">
+  <div class="relative mx-auto w-full max-w-[1180px] px-6 py-20 max-md:px-4 max-md:py-12">
+    <div class="max-w-[760px] text-white">
+      <ul class="mb-5 flex flex-wrap gap-2">
+        {eyebrows.map((e) => (
+          <li class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-sky">
+            <span class="size-1.5 rounded-full bg-sky" aria-hidden="true"></span>
+            {e}
+          </li>
+        ))}
+      </ul>
+      <h1 class="t-display mb-4 outline-none" tabindex="-1">{d.title}</h1>
+      <div class="mb-5 h-1 w-16 rounded bg-sky/70" aria-hidden="true"></div>
+      <!-- A long intro: the first sentences are the summary, so they always show; "Read more" opens the rest below them (no script). -->
+      {introRest ? (
+        <details class="group/intro mb-8">
+          <summary class="t-lead cursor-pointer list-none text-white/85 [&::-webkit-details-marker]:hidden [&_strong]:text-white">
+            <Fragment set:html={rich(introHead)} />{' '}
+            <span class="whitespace-nowrap text-[15px] font-bold text-sky underline underline-offset-4 hover:text-white">
+              <span class="group-open/intro:hidden">{t(lang, 'diseasePage.readMore')}</span>
+              <span class="hidden group-open/intro:inline">{t(lang, 'diseasePage.readLess')}</span>
+            </span>
+          </summary>
+          <p class="t-lead mt-3 text-white/85 [&_strong]:text-white" set:html={rich(introRest)} />
+        </details>
+      ) : (
+        <p class="t-lead mb-8 text-white/85 [&_strong]:text-white" set:html={rich(d.intro)} />
+      )}
+      <div class="flex flex-wrap gap-3">
+        <a href={waLink(waMessage)} class={btnSolid} target="_blank" rel="noopener noreferrer">{bookingLabel}</a>
+        <a href={callLink} class={btnOutline}>{t(lang, 'common.call')}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="mx-auto w-full max-w-[1180px] px-6 pt-10 max-md:px-4">
+
+  {d.emergency && (
+    <section id="emergency" class="mb-8 rounded-lg border-l-4 border-red-600 bg-red-50 px-5 py-4 text-red-900">
+      <p class="font-bold">{d.emergency.title}</p>
+      <ul class="mt-2 flex flex-wrap gap-2">
+        {d.emergency.items.map((s) => (
+          <li class="rounded-full bg-white px-3 py-1 text-sm font-semibold text-red-900">{s}</li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {d.callout && (
+    <section id="medicines" class="mb-8 rounded-lg border-l-4 border-amber-500 bg-amber-50 px-5 py-4 text-amber-950">
+      <p class="font-bold">{d.callout.title}</p>
+      <p class="t-body mt-1">{d.callout.text}</p>
+    </section>
+  )}
+
+  <JumpList lang={lang} items={d.sections.map((s) => ({ id: s.id, label: s.navLabel || s.heading }))} />
+</div>
+
+<!-- Sections, in the order of the live page: alternating white and grey bands -->
+{sections.map((s, i) => {
+  // Sections with an image: text on the left, images on the right (md and up). Stacks on mobile.
+  // On the built site a figure without a photo is left out, so it does not hold a side column open.
+  const figs = (s.figures ?? []).filter((f) => f.src || f.video || !import.meta.env.PROD);
+  const hasSide = !!(figs.length || s.image);
+  const paras = s.paragraphs ?? [];
+  const items = s.items ?? [];
+  const chips = items.length > 0 && asChips(items);
+  // Side by side only when the text is long enough to fill the left column next to the list; otherwise stack.
+  const itemChars = items.reduce((n, it) => n + (typeof it === 'string' ? it.length : (it.title ?? '').length + (it.text ?? '').length), 0);
+  const paraChars = paras.join('').length;
+  const sideBySide = items.length > 0 && !chips && paras.length > 0 && paraChars >= itemChars * 0.9;
+  const isFaq = s.id === 'faq';
+  const isRefs = /reference/.test(s.id);
+  // A card with a long list of short items keeps its text; the list moves to a full-width strip under the cards.
+  const panels: { title?: string; lead?: string; items: (string | Item)[]; notes: string[]; solo?: boolean }[] = [];
+  const hasBody = (p: Sub) => !!(p.paragraphs?.length || p.items?.length || p.figures?.length);
+  const subCards = (!hasSide && !isFaq && s.subsections?.length ? cards(s.subsections) : []).map((c) => {
+    const k = c.parts.findIndex((p) => p.items && asChips(p.items));
+    if (k < 0) return c;
+    const lp = c.parts[k];
+    const ps = [...(lp.paragraphs ?? [])];
+    const lead = ps.length > 1 && ps[ps.length - 1].trim().endsWith(':') ? ps.pop() : undefined;
+    const rest = { head: c.head, parts: [...c.parts.slice(0, k), { ...lp, paragraphs: ps, items: undefined }] };
+    // When nothing is left in the card, it would show only a heading: the strip below carries that heading and the card is dropped.
+    const solo = !rest.parts.some(hasBody);
+    panels.push({ title: c.head.heading, lead: lead?.replace(/:\s*$/, ''), items: lp.items ?? [], notes: c.parts.slice(k + 1).flatMap((p) => p.paragraphs ?? []), solo });
+    return rest;
+  }).filter((c) => c.parts.some(hasBody));
+  // Two columns of cards: each card goes under the shorter column (estimated by text length), so neither column has a gap.
+  const cardCols: (typeof subCards)[] = [[], []];
+  const colH = [0, 0];
+  subCards.forEach((c) => {
+    const h = 150 + c.parts.reduce((n, p) => n + (p.paragraphs ?? []).join('').length + (p.items ?? []).length * 130, 0);
+    const k = colH[0] <= colH[1] ? 0 : 1;
+    cardCols[k].push(c);
+    colH[k] += h;
+  });
+  // One card, or two columns of very different heights: stack the cards full width (lists in two columns) instead of leaving a gap.
+  const stackCards = subCards.length === 1 || (subCards.length > 1 && Math.min(...colH) * 1.8 < Math.max(...colH));
+  const paraBlock = (cls: string) => paras.map((p) => <p class={`t-body mb-4 break-inside-avoid text-body ${cls}`} set:html={rich(p)} />);
+  // The "disclaimer" section shows as the same navy accent card as the disclaimer under the hero.
+  if (s.id === 'disclaimer') return (
+  <section id={s.id} data-rise class={`scroll-mt-32 py-10 max-md:py-8 ${i % 2 ? 'bg-mist' : 'bg-white'}`}>
+    <div class="mx-auto w-full max-w-[1180px] px-6 max-md:px-4">
+      <DisclaimerCard label={s.heading} paragraphs={paras} heading />
+    </div>
+  </section>
+  );
+  return (
+  <>
+  <section id={s.id} data-rise class={`scroll-mt-32 py-10 max-md:py-8 ${i % 2 ? 'bg-mist' : 'bg-white'}`}>
+    <div class="mx-auto w-full max-w-[1180px] px-6 max-md:px-4">
+      <!-- Section number: helps on long pages (plan E2); decorative, so hidden from screen readers -->
+      <div class="flex items-start justify-between gap-6">
+        <h2 class="t-h2 max-w-[860px] text-title">{s.heading}</h2>
+        <p class="flex shrink-0 items-center gap-2 pt-2 text-xs font-bold tracking-[0.18em] text-navy/45" aria-hidden="true">
+          {String(i + 1).padStart(2, '0')}<span class="h-px w-8 bg-navy/25"></span>
+        </p>
+      </div>
+      <div class="mt-3 mb-7 h-1 w-14 rounded bg-navy" aria-hidden="true"></div>
+
+      {s.notice && (
+        <p class="t-body mb-6 rounded-lg border-l-4 border-navy bg-sky/50 px-4 py-3 font-semibold text-title" set:html={rich(s.notice)} />
+      )}
+
+      {hasSide ? (
+        <>
+        <div class="grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-start">
+          <div>
+            {paraBlock('')}
+            {s.subsections?.map((sub) => <SubBlock lang={lang} sub={sub} />)}
+          </div>
+          <div class="md:sticky md:top-28">
+            {figs.length > 0 && <Figures lang={lang} items={figs} stack />}
+            {s.image && <Img src={s.image.src} alt={s.image.alt} sizes="(min-width: 1200px) 484px, (min-width: 768px) 40vw, 100vw" class="h-64 w-full rounded-xl object-cover shadow-sm" />}
+          </div>
+        </div>
+        {items.length > 0 && (
+          <div class="mt-8 mb-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <TickList items={items} cols />
+          </div>
+        )}
+        </>
+      ) : sideBySide ? (
+        // Text on the left, the list in a card on the right (like the Home page commitment section)
+        <div class="grid gap-10 md:grid-cols-2 md:items-start">
+          <div>{paraBlock('')}</div>
+          <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <TickList items={items} />
+          </div>
+        </div>
+      ) : (
+        <>
+          {paras.length > 0 && (isRefs ? (
+            // References: a numbered card each, in two columns, with the web addresses as links. Collapsed on
+            // mobile, open on desktop (data-desktop-open, see JumpList.astro).
+            <details data-desktop-open open class="group/refs">
+            <summary class="mb-4 inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-navy/30 bg-white px-4 text-sm font-bold text-navy hover:bg-sky [&::-webkit-details-marker]:hidden">
+              <span class="group-open/refs:hidden">{t(lang, 'diseasePage.showReferences').replace('{n}', String(paras.length))}</span>
+              <span class="hidden group-open/refs:inline">{t(lang, 'diseasePage.hideReferences')}</span>
+              <svg width="16" height="16" {...svgAttrs} stroke-width="2.5" class="transition group-open/refs:rotate-180"><path d="m6 9 6 6 6-6" /></svg>
+            </summary>
+            <ol class="grid gap-3 md:grid-cols-2">
+              {paras.map((p, n) => (
+                <li class="flex items-start gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 shadow-sm">
+                  <span class="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-navy/10 text-xs font-bold text-navy">{n + 1}</span>
+                  <span class="min-w-0 text-[14.5px] leading-relaxed text-body" set:html={rich(p)} />
+                </li>
+              ))}
+            </ol>
+            </details>
+          ) : (
+            paras.length >= 4 ? (
+              // Long text: two cards side by side (first half left, second half right), reading order kept
+              <div class="grid items-start gap-6 md:grid-cols-2">
+                {[paras.slice(0, Math.ceil(paras.length / 2)), paras.slice(Math.ceil(paras.length / 2))].map((col) => (
+                  <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm max-md:p-5">
+                    {col.map((p) => <p class="t-body mb-4 last:mb-0 text-body" set:html={rich(p)} />)}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div>{paraBlock('')}</div>
+            )
+          ))}
+          {items.length > 0 && (
+            <div class="mt-2 mb-4">
+              {chips ? <TickList items={items} variant="chips" /> : (
+                <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                  <TickList items={items} cols />
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {subCards.length > 0 && (
+        <>
+          <div class="mt-4 flex flex-col gap-3 md:hidden">
+            {subCards.map((c) => <FeatureCard lang={lang} card={c} />)}
+          </div>
+          {stackCards ? (
+            <div class="mt-4 hidden flex-col gap-3 md:flex">
+              {subCards.map((c) => <FeatureCard lang={lang} card={c} cols />)}
+            </div>
+          ) : (
+            <div class="mt-4 hidden items-start gap-3 md:grid md:grid-cols-2">
+              {cardCols.map((col) => (
+                <div class="flex flex-col gap-3">{col.map((c) => <FeatureCard lang={lang} card={c} />)}</div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {panels.map((p) => (
+        <div class="mt-5 rounded-2xl bg-sky/50 p-6 max-md:p-5">
+          {p.title && !(p.solo && !p.lead) && <p class="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-navy/70">{p.title}</p>}
+          {(p.lead || (p.solo && p.title)) && <h3 class="t-h3 mb-4 text-navy">{p.lead ?? p.title}</h3>}
+          <TickList items={p.items} variant="chips" wide={p.items.length > 6} />
+          {p.notes.length > 0 && (
+            <div class="mt-5 flex gap-3 text-navy">
+              <svg class="mt-1 shrink-0" width="20" height="20" set:html={icon('info')} {...svgAttrs} />
+              <div>{p.notes.map((n) => <p class="t-body text-title" set:html={rich(n)} />)}</div>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {isFaq && s.subsections && (
+        <div class="divide-y divide-gray-200 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          {s.subsections.map((q) => (
+            <details class="faq group" name="faq">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 text-[16px] font-bold text-title hover:bg-mist max-md:px-5">
+                <span>{q.heading}</span>
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-mist text-navy transition group-open:rotate-180 group-open:bg-navy group-open:text-white">
+                  <svg width="16" height="16" set:html={icon('chevron')} {...svgAttrs} stroke-width="2.5" />
+                </span>
+              </summary>
+              <div class="px-6 pb-2 max-md:px-5">
+                <SubBlock lang={lang} sub={{ ...q, heading: undefined }} />
+              </div>
+            </details>
+          ))}
+        </div>
+      )}
+
+      {s.below?.map((sub) => <div class="mt-4"><SubBlock lang={lang} sub={sub} /></div>)}
+
+      {s.table && s.tableStyle === 'live' && (
+        <>
+          <div class="mt-8 mb-4 hidden overflow-x-auto rounded-xl border border-line bg-white shadow-sm md:block">
+            <table class="w-full border-collapse text-left text-[15px] text-body">
+              <thead>
+                <tr class="bg-navy">
+                  {s.table.headers.map((h) => <th class="border-r border-white/20 px-4 py-3 text-center font-bold text-white last:border-r-0">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {s.table.rows.map((r) => (
+                  <tr class="border-t border-line align-top even:bg-mist/60">
+                    {r.map((c, ci) => (
+                      <td class={`border-r border-line px-4 py-3 last:border-r-0 ${ci === 0 ? 'font-bold text-title' : ''}`} set:html={rich(c)} />
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <!-- Phones: each row becomes a card, so nothing needs sideways scrolling -->
+          <div class="mt-8 mb-4 space-y-3 md:hidden">
+            {s.table.rows.map((r) => (
+              <div class="rounded-xl border border-line bg-white p-4">
+                <p class="mb-2 font-bold text-title" set:html={rich(r[0])} />
+                <dl class="space-y-2 text-[15px] text-body">
+                  {r.slice(1).map((c, ci) => (
+                    <div>
+                      <dt class="text-xs font-bold text-navy">{s.table!.headers[ci + 1]}</dt>
+                      <dd set:html={rich(c)} />
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      {s.table && s.tableStyle !== 'live' && (
+        <div class="mt-8 mb-4 overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
+          <table class="w-full border-collapse text-left t-body text-body">
+            <thead>
+              <tr class="bg-navy">
+                {s.table.headers.map((h) => <th class="px-4 py-3 font-bold text-white">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {s.table.rows.map((r) => (
+                <tr class="border-t border-line align-top even:bg-mist/60">
+                  {r.map((c) => <td class="px-4 py-3" set:html={rich(c)} />)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  </section>
+  {i === midAt && (
+    <div class="mx-auto w-full max-w-[1180px] px-6 pt-10 max-md:px-4">
+      <MidCta lang={lang} message={waMessage} />
+    </div>
+  )}
+  </>
+  );
+})}
+
+<!-- Closing band: the closing text and the consultation buttons, like the Home page's navy band -->
+<section id="consultation" data-rise class="bg-sky/40 py-7 text-title max-md:py-8">
+  <div class="mx-auto w-full max-w-[1180px] px-6 max-md:px-4">
+    {closing && (
+      <div id={closing.id} class="scroll-mt-24">
+        <h2 class="t-h1 mx-auto mb-10 max-w-[760px] text-center text-title">{closing.heading}</h2>
+        <div class={`grid gap-6 ${closing.paragraphs && closing.paragraphs.length > 1 ? 'md:grid-cols-2' : 'mx-auto max-w-[1000px]'}`}>
+          {closing.paragraphs?.map((p) => (
+            <div class="border-t border-navy/20 pt-5">
+              <p class="t-body text-body" set:html={rich(p)} />
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+    {d.notice && (
+      <DisclaimerCard label={noticeLabel} paragraphs={[noticeText ?? '']} class="mt-10 mb-10 shadow-[0_12px_32px_rgba(46,49,146,0.12)]" />
+    )}
+    <div class={`flex flex-wrap items-center justify-between gap-6 rounded-xl bg-white p-7 shadow-sm ring-1 ring-navy/10 max-md:p-5 ${closing ? 'mt-10' : ''}`}>
+      <div class="max-w-[640px]">
+        <h2 class="t-h3 mb-2 text-title">{d.consultation.heading}</h2>
+        <p class="t-body text-body">{d.consultation.intro}</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href={waLink(waMessage)} class="inline-flex items-center rounded bg-navy px-5 py-2.5 text-sm font-bold text-white no-underline shadow-sm transition hover:-translate-y-px hover:bg-navy-hover" target="_blank" rel="noopener noreferrer">{bookingLabel}</a>
+        <a href={callLink} class="inline-flex items-center rounded border border-navy px-5 py-2.5 text-sm font-bold text-navy no-underline hover:bg-navy hover:text-white">{t(lang, 'common.call')}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{closingName && (
+  <section data-rise class="px-6 py-7 text-center max-md:px-4 max-md:py-7">
+    <p class="mx-auto mb-2 text-sm font-extrabold uppercase tracking-[0.2em] text-navy">{closingName}</p>
+    {closingTagline.map((p) => <p class="t-lead mx-auto max-w-[900px] text-justify italic text-body [text-align-last:center]" set:html={rich(p)} />)}
+  </section>
+)}
+
+<ContactBar lang={lang} message={waMessage} />
+<Reveal />
+
+<style>
+  /* FAQ: hide the default disclosure triangle (a chevron is drawn instead). */
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

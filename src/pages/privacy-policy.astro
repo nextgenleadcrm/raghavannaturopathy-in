@@ -1,0 +1,17 @@
+---
+// Main URL /privacy-policy/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/PrivacyView.astro.
+import PrivacyView from '../views/PrivacyView.astro';
+import { siteLang } from '../i18n';
+
+// DRAFT. Written from what the site does today (no forms, no analytics, no chat yet).
+// Must be reviewed by the owner and checked against the India Digital Personal Data
+// Protection Act, 2023 before go-live. Update it when the chat widget, lead capture
+// or analytics are added (migration plan, Phase 6 and Phase 7).
+// TODO(owner): add the legal name of the person or entity responsible for personal data.
+// TODO(owner): add analytics if chosen (migration plan, Phase 7). If added, describe it here and in section 5.
+// TODO(owner): when the chat widget and lead capture are built, list the chat hosting, automation and AI providers and the Google Sheet used for leads here.
+// TODO(owner): set retention periods for enquiries and any lead records.
+---
+
+<PrivacyView lang={siteLang} />

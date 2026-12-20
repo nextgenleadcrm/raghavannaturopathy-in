@@ -1,0 +1,11 @@
+---
+// Main URL /diabetes/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/DiseaseView.astro.
+import DiseaseView from '../views/DiseaseView.astro';
+import { siteLang } from '../i18n';
+
+// Wording follows the live diabetes page. Omitted per CLAUDE.md: "drug-less" wording,
+// the "better than allopathy" comparison table and claims of results (HbA1c, BP).
+---
+
+<DiseaseView lang={siteLang} slug="diabetes" />

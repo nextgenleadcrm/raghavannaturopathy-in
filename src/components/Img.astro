@@ -1,0 +1,30 @@
+---
+// A photo from public/images with its real width and height and, when smaller copies exist,
+// a srcset so phones and small slots download a smaller file (src/lib/img.ts).
+// `sizes` says how wide the photo shows; give it for every photo that is not full width.
+import { url } from '../lib/url';
+import { imageData } from '../lib/img';
+
+interface Props {
+  src: string;
+  alt: string;
+  sizes?: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const { src, alt, sizes = '100vw', class: className, loading = 'lazy' } = Astro.props;
+const { width, height, srcset } = imageData(src);
+---
+
+<img
+  src={url(src)}
+  srcset={srcset}
+  sizes={srcset ? sizes : undefined}
+  alt={alt}
+  width={width}
+  height={height}
+  loading={loading}
+  decoding="async"
+  class={className}
+/>

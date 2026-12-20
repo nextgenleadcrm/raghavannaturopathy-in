@@ -1,0 +1,25 @@
+---
+// Fade-and-rise reveal for page sections marked data-rise (styles in src/styles/global.css).
+// Used by the Home page and the disease pages. Content stays visible when JavaScript is off.
+---
+
+<script>
+  // Adds the 'js' class so the reveal styles apply, then fades each [data-rise] block in as it scrolls into view.
+  document.documentElement.classList.add('js');
+  const items = document.querySelectorAll('[data-rise]');
+  const show = (el: Element) => el.classList.add('is-in');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) {
+          show(e.target);
+          observer.unobserve(e.target);
+        }
+      }),
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+    );
+    items.forEach((el) => observer.observe(el));
+  } else {
+    items.forEach(show);
+  }
+</script>

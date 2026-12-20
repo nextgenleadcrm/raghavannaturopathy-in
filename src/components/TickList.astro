@@ -1,0 +1,44 @@
+---
+// Tick-mark list for the disease pages, in the style of the Home page.
+//   rows:  grey rows with a navy tick (like the Home page commitment list); cols splits them in two columns
+//   chips: short items as white tiles in a grid (2 or 3 columns)
+import { rich } from '../lib/rich';
+import { icon } from '../lib/icons';
+
+interface Item { title?: string; text?: string }
+interface Props {
+  items: (string | Item)[];
+  variant?: 'rows' | 'chips';
+  cols?: boolean;
+  wide?: boolean;
+}
+const { items, variant = 'rows', cols = false, wide = false } = Astro.props;
+
+const itemHtml = (i: string | Item) =>
+  typeof i === 'string' ? rich(i) : i.title ? rich(`**${i.title}:** ${i.text ?? ''}`) : rich(i.text ?? '');
+const tick = icon('check');
+---
+
+{variant === 'chips' ? (
+  <ul class={`grid gap-3 sm:grid-cols-2 ${wide ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+    {items.map((i) => (
+      <li class="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 shadow-sm">
+        <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-sky text-navy" aria-hidden="true">
+          <svg width="13" height="13" set:html={tick} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </span>
+        <span class="text-[14.5px] font-medium leading-snug text-title" set:html={itemHtml(i)} />
+      </li>
+    ))}
+  </ul>
+) : (
+  <ul class={`grid gap-2.5 ${cols ? 'md:grid-cols-2' : ''}`}>
+    {items.map((i) => (
+      <li class="flex items-start gap-3 rounded-lg bg-mist px-4 py-3">
+        <span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-navy text-white" aria-hidden="true">
+          <svg width="13" height="13" set:html={tick} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </span>
+        <span class="text-[14.5px] leading-snug text-title" set:html={itemHtml(i)} />
+      </li>
+    ))}
+  </ul>
+)}

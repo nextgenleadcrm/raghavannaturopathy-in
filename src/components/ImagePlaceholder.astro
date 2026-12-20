@@ -1,0 +1,23 @@
+---
+// Stand-in for a photo that is not yet self-hosted (CLAUDE.md: don't hotlink third-party images).
+// Replace with an <img> once the owner's photo or a downloaded image is in public/images.
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  label: string;
+  class?: string;
+}
+const { lang, label, class: className = '' } = Astro.props;
+const needed = t(lang, 'common.photoNeeded');
+// Shown only on the dev server, so the owner sees which photos are missing; the built site leaves it out.
+const show = !import.meta.env.PROD;
+---
+
+{show && <div
+  role="img"
+  aria-label={`${needed}: ${label}`}
+  class={`flex items-center justify-center rounded-xl border-2 border-dashed border-navy/30 bg-mist p-4 text-center text-xs font-medium text-navy ${className}`}
+>
+  {needed}: {label}
+</div>}

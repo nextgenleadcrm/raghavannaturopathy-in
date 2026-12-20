@@ -1,0 +1,13 @@
+---
+// Main URL /kidney/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/DiseaseView.astro.
+import DiseaseView from '../views/DiseaseView.astro';
+import { siteLang } from '../i18n';
+
+// Wording follows the live kidney page. Removed from the live text, per CLAUDE.md
+// (no treatment promises, no comparisons with allopathy): dialysis-avoidance and
+// creatinine-result claims, "drug-less" and "fasting" wording, the comparison table
+// rows that claim results, and the transplant-risk section. See the handoff notes.
+---
+
+<DiseaseView lang={siteLang} slug="kidney" />

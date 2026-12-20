@@ -1,0 +1,42 @@
+---
+// Disease page, in any language. Main URL: src/pages/<slug>.astro. The language comes from the site (src/i18n/site.json).
+// Content: src/content/<lang>/diseases/<slug>.json (editable in /cms/).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DiseasePage from '../components/DiseasePage.astro';
+import { liverPage } from '../lib/liver';
+import type { Lang } from '../i18n';
+import { getContent } from '../i18n/pages';
+import { plain } from '../lib/rich';
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+const { lang, slug } = Astro.props;
+const content = getContent(lang, `diseases/${slug}`);
+const data = slug === 'liver' ? liverPage(content) : content;
+
+type Sec = { id: string; image?: { src?: string }; figures?: { src?: string }[]; subsections?: { heading?: string; paragraphs?: string[] }[] };
+const sections: Sec[] = data.sections ?? [];
+// Link preview: the page's first photo (plan F1); without one, the default share image.
+const image = sections.map((s) => s.image?.src || s.figures?.find((f) => f.src)?.src).find(Boolean);
+// FAQ section as schema.org FAQPage (plan F2). Answers still waiting for the owner ({{…}}) are left out.
+const faq = sections.find((s) => s.id === 'faq');
+const qa = (faq?.subsections ?? [])
+  .map((q) => ({ q: plain(q.heading ?? ''), a: plain((q.paragraphs ?? []).join(' ')) }))
+  .filter((x) => x.q && x.a && !/\{\{/.test(x.q + x.a));
+const jsonLd = qa.length
+  ? [{
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: qa.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })),
+    }]
+  : [];
+---
+
+<BaseLayout lang={lang} path={`/${slug}/`} title={content.meta.title} description={content.meta.description} image={image} jsonLd={jsonLd} darkTop>
+  <!-- reading: comfortable line length and text size for long pages (global.css) -->
+  <div class="reading">
+    <DiseasePage lang={lang} data={data} />
+  </div>
+</BaseLayout>

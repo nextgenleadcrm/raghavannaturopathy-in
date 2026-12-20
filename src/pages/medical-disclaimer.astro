@@ -1,0 +1,14 @@
+---
+// Main URL /medical-disclaimer/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/DisclaimerView.astro.
+import DisclaimerView from '../views/DisclaimerView.astro';
+import { siteLang } from '../i18n';
+
+// DRAFT. No disclaimer text existed in the handoff files, so this is drafted from the
+// rules in CLAUDE.md (no diagnosis, no medical advice, never advise stopping treatment,
+// emergencies go to a doctor or hospital, treatment claims are not promises).
+// Owner and a medical/legal reviewer must confirm it before go-live.
+// TODO(owner): if patient stories are published, state in section 6 that they describe individual experiences and are not typical results.
+---
+
+<DisclaimerView lang={siteLang} />

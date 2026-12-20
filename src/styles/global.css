@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/* Brand tokens from the Brand Guideline 2025 (ref/Raghavan Brand Guideline.md).
+   Palette: Blue, Green, Grey, Black. The guide defines Blue as CMYK 100/100/0/0, shown on screen as
+   about #2E3192 (the swatch page prints #0000FF, which is a naive conversion). Owner to confirm.
+   The token is still called "navy" because many classes use it. */
+@theme {
+  --color-navy: #2e3192; /* brand Blue */
+  --color-navy-hover: #3a3da3;
+  --color-sky: #dddff1; /* light tint of the brand Blue */
+  --color-mist: #f2f3f7; /* page tint used in the guide */
+  --color-line: #d5d7ea; /* borders and dividers */
+  --color-brand-green: #76c04e; /* brand Green: accent */
+  --color-brand-green-hover: #65ad3f;
+  --color-brand-grey: #999999; /* brand Grey: rules and outlines (too light for body text) */
+  --color-muted: #666666; /* secondary text: a darker grey that passes contrast on white */
+  --color-title: #231f20; /* brand Black as printed in the guide */
+  --color-body: #333031;
+
+  --color-footer-navy: #2e3192;
+  --color-footer-navy-deep: #1f2170;
+  --color-footer-text: #2e3192;
+
+  /* Roboto is the primary brand font, Archivo the secondary (headlines). Both are self-hosted
+     (astro.config.mjs `fonts`); the variables hold the hashed family name plus a size-matched Arial.
+     Neither has Devanagari, so Hindi text falls through to Noto Sans Devanagari, which BaseLayout
+     loads on Hindi pages only (on English pages the variable is unset and the stack ends at sans-serif). */
+  --font-sans: var(--font-roboto, "Roboto"), var(--font-devanagari, "Noto Sans Devanagari"), system-ui, sans-serif;
+  --font-display: var(--font-archivo, "Archivo"), var(--font-devanagari, "Noto Sans Devanagari"), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-body);
+  background: #fff;
+}
+
+/* Type scale: every heading level and body paragraph uses one of these classes.
+   Colour and spacing stay on each element. Change sizes here, not per page. */
+/* Hero name on a profile page (About). */
+.t-display {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+/* Pull quote on a dark band (About). */
+.t-quote {
+  font-family: Georgia, "Times New Roman", var(--font-devanagari, "Noto Sans Devanagari"), serif;
+  font-size: 25px;
+  line-height: 1.55;
+  font-style: italic;
+}
+.t-h1 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+.t-h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 800;
+}
+.t-h3 {
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.t-body {
+  font-size: 15px;
+  line-height: 1.7;
+}
+.t-lead {
+  font-size: 17px;
+  line-height: 1.75;
+}
+.t-list {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.t-small {
+  font-size: 13px;
+  line-height: 1.6;
+}
+@media (max-width: 767.98px) {
+  .t-display {
+    font-size: 32px;
+  }
+  .t-quote {
+    font-size: 19px;
+  }
+  .t-h1 {
+    font-size: 24px;
+  }
+  .t-h2 {
+    font-size: 20px;
+  }
+  .t-h3 {
+    font-size: 17px;
+  }
+  .t-lead {
+    font-size: 16px;
+  }
+  .t-list {
+    font-size: 15px;
+  }
+}
+
+/* Navy hero texture (Home and disease pages, plan E1): two soft light glows and a faint dot grid that
+   fades towards the text side. CSS only, no image download. */
+.hero-tex {
+  background-image:
+    radial-gradient(circle at 88% 18%, rgb(255 255 255 / 0.13), transparent 42%),
+    radial-gradient(circle at 70% 120%, rgb(221 223 241 / 0.16), transparent 45%),
+    linear-gradient(160deg, #2e3192 0%, #262985 100%);
+}
+.hero-tex::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.10) 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to right, transparent 35%, #000 85%);
+  pointer-events: none;
+}
+
+/* Long reading pages (disease and legal pages, class "reading"): paragraphs stop at about 68 characters'
+   width, a comfortable line length (docs/plan/08-site-improvement-plan.md, C1), and body text is 16px
+   from tablet width up (C2). Narrow slots such as cards are not affected. */
+.reading p {
+  max-width: 68ch;
+}
+@media (min-width: 768px) {
+  .reading .t-body {
+    font-size: 16px;
+    line-height: 1.75;
+  }
+}
+
+/* Fade-and-rise reveal for the Home page sections (see HomeView.astro). Content stays visible
+   when JavaScript is off: the hidden state applies only once the page adds the `js` class. */
+html.js [data-rise] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+html.js [data-rise].is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-rise] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Research division cards on the Home page: lift on mouse or trackpad hover only. */
+.division-card {
+  transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.24, 1), box-shadow 0.35s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .division-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 36px rgba(17, 51, 28, 0.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .division-card {
+    transition: none;
+  }
+}
+
+/* Clinical-interest cards on the Home page: lift on mouse or trackpad hover only. */
+.feature-card {
+  transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.24, 1), box-shadow 0.35s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(46, 49, 146, 0.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature-card {
+    transition: none;
+  }
+}

@@ -1,0 +1,13 @@
+---
+// Main URL /heart-diseases/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/DiseaseView.astro.
+import DiseaseView from '../views/DiseaseView.astro';
+import { siteLang } from '../i18n';
+
+// Wording follows the live heart page. Omitted per CLAUDE.md: "cures every heart
+// disease at the root", the stent and bypass risk sections and the surgery-impact
+// section (they steer away from surgery and claim metabolic treatment helps
+// recovery), the fasting wording and the allopathy comparison table.
+---
+
+<DiseaseView lang={siteLang} slug="heart-diseases" />

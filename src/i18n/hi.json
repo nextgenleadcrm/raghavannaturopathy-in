@@ -1,0 +1,96 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "contact": "Contact",
+    "diseases": "Diseases",
+    "privacyPolicy": "Privacy Policy",
+    "medicalDisclaimer": "Medical Disclaimer",
+    "diabetes": "Diabetes",
+    "kidney": "Kidney",
+    "liver": "Liver Health",
+    "autoimmune": "Autoimmune",
+    "cancer": "Cancer",
+    "heart": "Heart",
+    "neurology": "Neurology",
+    "sexology": "सेक्सोलॉजी",
+    "digestive": "पाचन स्वास्थ्य"
+  },
+  "common": {
+    "call": "कॉल करें",
+    "whatsapp": "WhatsApp",
+    "photoNeeded": "Photo needed",
+    "logoAlt": "RAGHAVAN NATUROPATHY",
+    "backToTop": "ऊपर जाएँ"
+  },
+  "header": {
+    "menu": "Menu",
+    "mainNavLabel": "Main Navigation"
+  },
+  "footer": {
+    "diseasesHeading": "रोग",
+    "clinicHeading": "हमारे क्लिनिक",
+    "linksHeading": "लिंक",
+    "disclaimer": "यह जानकारी डॉक्टर की सलाह का विकल्प नहीं है।",
+    "socialLabel": "Social links",
+    "diseasesNavLabel": "Diseases",
+    "footerNavLabel": "Footer",
+    "directions": "रास्ता देखें"
+  },
+  "midCta": {
+    "heading": "कोई सवाल है?",
+    "text": "अपनी रिपोर्ट साथ लेकर अपॉइंटमेंट बुक करें।"
+  },
+  "jumpList": {
+    "heading": "इस पेज पर"
+  },
+  "diseasePage": {
+    "whatsappMessage": "नमस्ते, मुझे {title} के बारे में सलाह चाहिए।",
+    "readMore": "और पढ़ें",
+    "readLess": "कम दिखाएँ",
+    "showReferences": "सभी {n} संदर्भ देखें",
+    "hideReferences": "संदर्भ छिपाएँ"
+  },
+  "home": {
+    "alt": {
+      "clinicalReport": "क्लिनिकल रिपोर्ट की समीक्षा",
+      "labSample": "लैब में सैंपल का विश्लेषण",
+      "microscope": "प्रयोगशाला में माइक्रोस्कोप से शोध",
+      "foodBowl": "ताज़ी सब्ज़ियों और फलों की थाली",
+      "doctorReport": "डॉक्टर रिपोर्ट की समीक्षा करते हुए",
+      "consultation": "डॉक्टर के साथ परामर्श",
+      "botanical": "स्टेथोस्कोप और प्राकृतिक जड़ी-बूटियों के साथ वेलनेस"
+    },
+    "ratneshName": "Naturopath Ratnesh",
+    "vijayName": "Naturopath Vijay Raghavan",
+    "centrePhoto": "Raghavan Naturopathy Patna सेशन"
+  },
+  "contact": {
+    "mapTitle": "Raghavan Naturopathy, Vedant Hospital, Patna on Google Maps",
+    "directions": "रास्ता देखें",
+    "hours": "खुलने का समय",
+    "callClinic": "कॉल करें",
+    "showOnMap": "नक्शे पर दिखाएं"
+  },
+  "chat": {
+    "greeting": "नमस्ते! मैं राघवन नेचुरोपैथी की सहायक हूँ। आप हिंदी या English में पूछ सकते हैं। यह सामान्य जानकारी है, चिकित्सा सलाह नहीं। किसी भी दवा या उपचार को बदलने से पहले अपने डॉक्टर से बात करें। आपात स्थिति में तुरंत नज़दीकी अस्पताल जाएं।",
+    "error": "कृपया बाद में फिर से प्रयास करें।",
+    "connectionError": "कनेक्शन में समस्या है। कृपया बाद में फिर से प्रयास करें।",
+    "panelLabel": "राघवन चैट",
+    "title": "राघवन सहायक",
+    "closeLabel": "चैट बंद करें",
+    "typing": "जवाब लिखा जा रहा है…",
+    "inputLabel": "अपना सवाल लिखें",
+    "placeholder": "अपना सवाल लिखें…",
+    "send": "भेजें",
+    "close": "बंद करें",
+    "open": "सवाल पूछें"
+  },
+  "notFound": {
+    "title": "पेज नहीं मिला",
+    "text": "आप जो पेज खोज रहे हैं, वह हटाया जा चुका है या उसका पता बदल गया है। ये लिंक आपकी मदद कर सकते हैं।",
+    "home": "होम पेज पर जाएँ",
+    "contact": "संपर्क करें",
+    "diseases": "हमारी चिकित्सा सेवाएँ"
+  }
+}

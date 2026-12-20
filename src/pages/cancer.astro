@@ -1,0 +1,14 @@
+---
+// Main URL /cancer/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/DiseaseView.astro.
+import DiseaseView from '../views/DiseaseView.astro';
+import { siteLang } from '../i18n';
+
+// Wording follows the live cancer page, framed as supportive care alongside the
+// oncologist's treatment. Omitted per CLAUDE.md: the "cures at the root" and
+// "removes cancer" claims, the claims of better recovery and response, the
+// chemo and radiation harm list (it discourages standard treatment), and the
+// allopathy comparison table.
+---
+
+<DiseaseView lang={siteLang} slug="cancer" />

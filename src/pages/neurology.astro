@@ -1,0 +1,12 @@
+---
+// Main URL /neurology/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/DiseaseView.astro.
+import DiseaseView from '../views/DiseaseView.astro';
+import { siteLang } from '../i18n';
+
+// Wording follows the live neurology page. Omitted per CLAUDE.md: "less dependence on
+// medicines", "freedom from machine-based help", the claim that brain-cell function
+// improves naturally, the program's "cure" wording and the allopathy comparison table.
+---
+
+<DiseaseView lang={siteLang} slug="neurology" />

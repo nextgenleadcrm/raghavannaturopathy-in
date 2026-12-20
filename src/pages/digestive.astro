@@ -1,0 +1,8 @@
+---
+// Main URL /digestive/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/DiseaseView.astro.
+import DiseaseView from '../views/DiseaseView.astro';
+import { siteLang } from '../i18n';
+---
+
+<DiseaseView lang={siteLang} slug="digestive" />

@@ -1,0 +1,14 @@
+---
+// Main URL /autoimmune-diseases/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/DiseaseView.astro.
+import DiseaseView from '../views/DiseaseView.astro';
+import { siteLang } from '../i18n';
+
+// Wording follows the live autoimmune page. Omitted per CLAUDE.md: the claim that
+// symptoms are "fully cured" without medicines, the inhaler and gas-medicine harm
+// lists (they advise stopping medicines), the knee-plate and knee-replacement
+// sections (off-topic here, and they claim metabolic treatment improves surgery
+// recovery), the arthritis "long-term relief" claim, and the allopathy comparison.
+---
+
+<DiseaseView lang={siteLang} slug="autoimmune-diseases" />

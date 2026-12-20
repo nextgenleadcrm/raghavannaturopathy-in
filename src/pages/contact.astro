@@ -1,0 +1,12 @@
+---
+// Main URL /contact/, in this site's language (src/i18n/site.json; docs/plan/12-hindi-site-split.md).
+// The body is in src/views/ContactView.astro.
+import ContactView from '../views/ContactView.astro';
+import { siteLang } from '../i18n';
+
+// Source: content/contact.md and design-reference/contact.html.
+// The Contact page uses ...484 for calls and WhatsApp; the rest of the site uses ...482 as primary.
+// TODO(owner): confirm the contact number (CLAUDE.md) and whether the Purnia clinic is active.
+---
+
+<ContactView lang={siteLang} />

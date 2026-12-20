@@ -1,0 +1,337 @@
+---
+// Home page body, in any language. Main URL: src/pages/index.astro. The language comes from the site (src/i18n/site.json).
+import { url } from '../lib/url';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Reveal from '../components/Reveal.astro';
+import ImagePlaceholder from '../components/ImagePlaceholder.astro';
+import Img from '../components/Img.astro';
+import HomeResearch from '../components/HomeResearch.astro';
+import { site } from '../config/site';
+import { rich } from '../lib/rich';
+import { t, type Lang } from '../i18n';
+import { getContent, pageUrl } from '../i18n/pages';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+// Lists, card content and short labels come from src/content/<lang>/home.json (editable in /cms/).
+// A file with an "areas" section (English) gets the research layout in HomeResearch.astro;
+// the Hindi file keeps the layout below until it has the same sections.
+const home = getContent(lang, 'home');
+const { diseases, protocolRows, whyUs, expertise, onlineSupport, inspirations } = home;
+const homeText = home.text;
+const L = home.labels;
+const { bookingLabel } = getContent(lang, 'settings');
+
+const bookingHref = site.whatsappUrl;
+---
+
+<BaseLayout lang={lang} path="/" title={home.meta.title} description={home.meta.description} darkTop={Boolean(home.areas)}>
+  {home.areas ? <HomeResearch lang={lang} home={home} /> : (
+  <Fragment>
+  <!-- Hero (no data-rise: it is the first screen, so it shows at once) -->
+  <section
+    id="home"
+    class="relative flex min-h-[460px] items-center bg-sky bg-cover bg-right bg-no-repeat px-6 py-12 max-md:min-h-0 max-md:px-4 max-md:py-9"
+    style={`background-image: linear-gradient(90deg, rgba(242,243,247,0.86) 0%, rgba(234,235,245,0.72) 52%, rgba(221,223,241,0.12) 78%, rgba(221,223,241,0) 100%), url('${url("/images/hand-holding-a-blue-stethoscope.webp")}');`}
+  >
+    <div class="mx-auto w-full max-w-[1060px] pl-12 max-lg:pl-4 max-md:pl-0">
+      <div class="max-w-[660px]">
+        <h1 class="t-h1 mb-4 text-title">
+          {homeText.hero.heading}
+        </h1>
+        <p class="t-body mb-6 text-body max-md:text-[13px]">
+          <Fragment set:html={rich(homeText.hero.body)} />
+        </p>
+        <a
+          href={bookingHref}
+          class="inline-block rounded-[2px] bg-navy px-[18px] py-2.5 text-xs font-semibold leading-tight text-white shadow-[0_0_0_2px_#2e3192] transition hover:-translate-y-px hover:bg-navy-hover hover:text-white"
+         target="_blank" rel="noopener noreferrer">
+          {bookingLabel}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scientific protocol -->
+  <section data-rise id="scientific-protocol" class="mx-auto my-5 w-full max-w-[1200px] rounded-2xl border border-line bg-gradient-to-b from-white to-mist px-6 py-7 shadow-[0_12px_32px_rgba(46,49,146,0.06)] max-md:px-3.5 max-md:py-6">
+    <div class="mb-6 max-w-[740px]">
+      <span class="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-xs font-bold text-navy">
+        {L.protocolBadge}
+      </span>
+      <h2 class="t-h2 mb-3 text-navy">
+        {homeText.protocol.heading}
+      </h2>
+      <p class="text-sm leading-relaxed text-muted">
+        {homeText.protocol.intro}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-[1.2fr_0.8fr] items-start gap-7 max-[980px]:grid-cols-1">
+      <div class="overflow-x-auto rounded-[10px] border border-line bg-white shadow-[0_6px_18px_rgba(46,49,146,0.05)]">
+        <table class="w-full border-collapse text-[12.8px] leading-relaxed">
+          <thead>
+            <tr class="bg-sky text-navy">
+              <th class="border-b-2 border-r border-line px-3 py-3 font-bold">{L.tableHeaders[0]}</th>
+              <th class="border-b-2 border-r border-line px-3 py-3 font-bold">{L.tableHeaders[1]}</th>
+              <th class="border-b-2 border-line px-3 py-3 font-bold">{L.tableHeaders[2]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {protocolRows.map(({ step, what, aim }, i) => (
+              <tr class={i % 2 === 1 ? 'bg-mist' : ''}>
+                <td class="w-[23%] border-b border-r border-line px-3 py-2.5 text-center font-bold text-navy">{step}</td>
+                <td class="w-[44%] border-b border-r border-line px-3 py-2.5 text-body">{what}</td>
+                <td class="w-[33%] border-b border-line px-3 py-2.5 font-medium text-body">{aim}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <div class="grid grid-cols-2 gap-3.5">
+          <Img src={"/images/clinical-report-review.webp"} alt={t(lang, 'home.alt.clinicalReport')} sizes="(min-width: 768px) 25vw, 50vw" class="h-[122px] w-full rounded-xl object-cover" />
+          <Img src={"/images/lab-sample-analysis.webp"} alt={t(lang, 'home.alt.labSample')} sizes="(min-width: 768px) 25vw, 50vw" class="h-[122px] w-full rounded-xl object-cover" />
+        </div>
+        <div class="grid grid-cols-[1.25fr_0.75fr] items-center gap-3.5">
+          <Img src={"/images/lab-microscope-research.webp"} alt={t(lang, 'home.alt.microscope')} sizes="(min-width: 768px) 25vw, 50vw" class="h-[178px] w-full rounded-xl object-cover" />
+          <Img src={"/images/healthy-food-bowl.webp"} alt={t(lang, 'home.alt.foodBowl')} sizes="(min-width: 768px) 25vw, 50vw" class="h-[122px] w-full rounded-xl object-cover" />
+        </div>
+        <div class="rounded-[10px] border border-line border-l-4 border-l-navy bg-white p-4.5 shadow-[0_6px_18px_rgba(46,49,146,0.05)]">
+          <h3 class="t-h3 mb-3 flex items-center gap-2 text-navy">
+            <svg class="size-5.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>{L.featureHeading}</span>
+          </h3>
+          <ul class="space-y-1.5 text-[13px] font-semibold leading-normal text-body">
+            {L.features.map((f, i) => <li>{i + 1}. {f}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why choose us -->
+  <section data-rise id="why-choose-us" class="mx-auto w-full max-w-[1180px] px-6 py-7 max-md:px-3.5 max-md:py-6">
+    <div class="grid grid-cols-[1.08fr_0.92fr] items-center gap-8 max-[900px]:grid-cols-1">
+      <div>
+        <h2 class="t-h2 mb-5 text-navy">{homeText.whyHeading}</h2>
+        <ul class="flex flex-col gap-3.5">
+          {whyUs.map(({ label, text }, i) => (
+            <li class="flex items-start gap-2.5 rounded-lg border border-gray-200 border-l-[3px] border-l-navy bg-mist px-3.5 py-3 text-[13.8px] leading-relaxed text-body">
+              <span class="font-bold text-navy">{i + 1}.</span>
+              <svg class="mt-0.5 size-4 shrink-0 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><span class="font-bold text-title">{label}</span> {text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <div class="overflow-hidden rounded-[10px] border border-gray-200 shadow-[0_10px_24px_rgba(17,24,39,0.08)]">
+          <Img src={"/images/doctor-report-laptop.webp"} alt={t(lang, 'home.alt.doctorReport')} sizes="(min-width: 768px) 50vw, 100vw" class="h-[290px] w-full rounded-none border-0 object-cover max-[900px]:h-60 max-[560px]:h-[200px]" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modern naturopathy -->
+  <section data-rise id="modern-naturopathy" class="mx-auto my-6 w-full max-w-[1180px] px-6 py-7 max-md:px-3.5 max-md:py-6">
+    <div class="mx-auto mb-7 max-w-[820px] text-center">
+      <h2 class="t-h2 mb-2.5 text-navy">
+        {homeText.modern.heading}
+      </h2>
+      <p class="text-[13px] leading-relaxed text-muted">
+        {homeText.modern.intro}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 items-start gap-7 max-md:grid-cols-1">
+      <div class="flex flex-col gap-5">
+        <div class="rounded-xl border border-line bg-gradient-to-b from-white to-mist p-5.5 shadow-[0_8px_24px_rgba(46,49,146,0.05)]">
+          <h3 class="t-h3 mb-3.5 text-navy">{L.expertiseHeading}</h3>
+          <ul class="flex flex-col gap-3">
+            {expertise.map(({ title, sub }) => (
+              <li class="flex items-start gap-2 text-[13px] leading-normal text-body">
+                <svg class="mt-0.5 size-3.5 shrink-0 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <div>
+                  <span class="block font-bold text-title">{title}</span>
+                  <span class="block text-[12.2px] text-muted">{sub}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Img src={"/images/doctor-consultation.webp"} alt={t(lang, 'home.alt.consultation')} sizes="(min-width: 768px) 50vw, 100vw" class="h-[245px] w-full rounded-xl object-cover max-md:h-[220px]" />
+      </div>
+
+      <div class="flex flex-col gap-5">
+        <Img src="/images/stethoscope-and-botanical-wellness-still-life.webp" alt={t(lang, 'home.alt.botanical')} sizes="(min-width: 768px) 50vw, 100vw" class="h-[245px] w-full rounded-xl border border-line object-cover shadow-[0_10px_24px_rgba(46,49,146,0.08)] max-md:h-[220px]" />
+        <div class="rounded-xl border border-line bg-gradient-to-b from-white to-mist p-5.5 shadow-[0_8px_24px_rgba(46,49,146,0.05)]">
+          <h3 class="t-h3 mb-3 text-navy">{homeText.support.heading}</h3>
+          <p class="mb-3.5 text-[12.8px] leading-relaxed text-muted">
+            {homeText.support.intro}
+          </p>
+          <ul class="flex flex-col gap-3">
+            {onlineSupport.map(({ title, sub }) => (
+              <li class="flex items-start gap-2 text-[13px] leading-normal text-body">
+                <svg class="mt-0.5 size-3.5 shrink-0 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <div>
+                  <span class="block font-bold text-title">{title}</span>
+                  <span class="block text-[12.2px] text-muted">{sub}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Inspirations -->
+  <section data-rise id="inspirations" class="mx-auto w-full max-w-[1180px] px-6 py-7 max-md:px-3.5">
+    <h2 class="t-h2 mb-2.5 text-title">{homeText.inspirations.heading}</h2>
+    <p class="t-body mb-6 max-w-[820px] text-muted">
+      {homeText.inspirations.intro}
+    </p>
+    <div class="grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
+      {inspirations.map(({ name, text, image }, i) => (
+        <article class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+          <Img src={image} alt={name} sizes="(min-width: 1080px) 270px, (min-width: 768px) 45vw, 100vw" class="mb-3 h-48 w-full rounded-lg object-cover object-center" />
+          <h3 class="t-h3 mb-1.5 text-title">0{i + 1}. {name}</h3>
+          <p class="text-[12.8px] leading-relaxed text-body">{text}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Problems we help with -->
+  <section data-rise id="diseases" class="w-full bg-sky/40 py-7">
+    <div class="mx-auto w-full max-w-[1180px] px-6 max-md:px-4">
+      <h2 class="t-h2 mb-6 text-title">{homeText.diseasesHeading}</h2>
+      <div class="grid grid-cols-3 gap-5 max-lg:grid-cols-2 max-md:grid-cols-1">
+        {diseases.map((d) => (
+          <article class="group relative flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-navy">
+            {d.image ? (
+              <Img src={d.image} alt={d.title} sizes="(min-width: 1080px) 370px, (min-width: 768px) 45vw, 100vw" class="h-44 w-full object-cover" />
+            ) : (
+              <ImagePlaceholder lang={lang} label={d.title} class="h-44 rounded-none border-0 border-b" />
+            )}
+            <div class="flex flex-1 flex-col p-5">
+              <h3 class="t-h3 mb-2 text-navy">{d.title}</h3>
+              <p class="mb-4 flex-1 text-[13px] leading-relaxed text-body">{d.text}</p>
+              {/* The link covers the whole card, so the card is the tap target (plan D4). */}
+              <a href={pageUrl(lang, d.href)} class="inline-flex min-h-11 items-center self-start text-sm font-semibold text-navy outline-none group-hover:underline after:absolute after:inset-0 after:content-['']">{L.readMore}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section data-rise id="team" class="mx-auto w-full max-w-[1180px] px-6 py-7 max-md:px-3.5">
+    <h2 class="t-h2 mb-6 text-title">{homeText.team.heading}</h2>
+    <div class="grid grid-cols-2 gap-6 max-md:grid-cols-1">
+      <article class="flex gap-5 rounded-xl border border-gray-200 bg-white p-5 max-md:flex-col">
+        <ImagePlaceholder lang={lang} label={t(lang, 'home.ratneshName')} class="h-44 w-40 shrink-0 max-md:w-full" />
+        <div>
+          <h3 class="t-h3 mb-2 text-navy">{t(lang, 'home.ratneshName')}</h3>
+          <p class="text-[13px] leading-relaxed text-body">
+            <Fragment set:html={rich(homeText.team.ratnesh)} />
+          </p>
+        </div>
+      </article>
+      <article class="flex gap-5 rounded-xl border border-gray-200 bg-white p-5 max-md:flex-col">
+        <ImagePlaceholder lang={lang} label={t(lang, 'home.vijayName')} class="h-44 w-40 shrink-0 max-md:w-full" />
+        <div>
+          <h3 class="t-h3 mb-2 text-navy">{t(lang, 'home.vijayName')}</h3>
+          <p class="text-[13px] leading-relaxed text-body">
+            {homeText.team.vijay}
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Centre + why it's different -->
+  <section data-rise id="about-centre" class="mx-auto w-full max-w-[1180px] px-6 py-7 max-md:px-3.5">
+    <div class="grid grid-cols-2 items-center gap-8 max-md:grid-cols-1">
+      <div>
+        <h2 class="t-h2 mb-4 text-title">{homeText.centre.heading}</h2>
+        <p class="t-body mb-4 text-body">
+          {homeText.centre.p1}
+        </p>
+        <p class="t-body text-body">
+          <Fragment set:html={rich(homeText.centre.p2)} />
+        </p>
+      </div>
+      <ImagePlaceholder lang={lang} label={t(lang, 'home.centrePhoto')} class="h-72" />
+    </div>
+  </section>
+
+  <!-- New life section -->
+  <section data-rise id="new-life" class="mx-auto w-full max-w-[1180px] px-6 pb-4 max-md:px-3.5">
+    <div class="rounded-2xl border border-line bg-white p-8 shadow-sm max-md:p-5">
+      <h2 class="t-h2 mb-5 text-center text-navy">{homeText.newLife.heading}</h2>
+      <p class="t-body mx-auto mb-4 max-w-[900px] text-center text-body">
+        <Fragment set:html={rich(homeText.newLife.p1)} />
+      </p>
+      <p class="t-body mx-auto mb-4 max-w-[900px] text-center text-body">
+        <Fragment set:html={rich(homeText.newLife.p2)} />
+      </p>
+      <p class="t-body mx-auto max-w-[900px] text-center text-body">
+        <Fragment set:html={rich(homeText.newLife.p3)} />
+      </p>
+      <div class="mx-auto my-6 h-[3px] w-16 rounded bg-brand-green"></div>
+      <div class="grid grid-cols-3 gap-4 max-md:grid-cols-1">
+        {L.pills.map((p) => <div class="t-h3 rounded-lg border border-line bg-mist px-5 py-4 text-center text-navy">{p}</div>)}
+      </div>
+      <div class="mt-8 grid grid-cols-2 gap-5 max-md:grid-cols-1">
+        <div class="rounded-xl border border-line bg-mist p-7">
+          <h3 class="t-h3 mb-5 text-navy">{homeText.approach.heading}</h3>
+          <ul class="t-body space-y-3 text-body">
+            {L.approachPoints.map((p) => (
+              <li class="flex items-start gap-3">
+                <span class="mt-2 size-2 shrink-0 rounded-full bg-navy" aria-hidden="true"></span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="rounded-xl border border-line border-t-4 border-t-brand-green bg-mist p-7">
+          <p class="t-h3 mb-3 flex items-center gap-2 text-navy">
+            <span aria-hidden="true">✓</span>
+            {L.rootCauseHeading}
+          </p>
+          <p class="t-body text-body">{homeText.approach.p1}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why our treatment is different -->
+  <section data-rise id="our-approach" class="mx-auto w-full max-w-[1180px] px-6 py-7 max-md:px-3.5">
+    <div class="mb-8 rounded-2xl border border-line bg-white p-8 shadow-sm max-md:p-5">
+      <h2 class="t-h2 mb-4 text-title">{homeText.approach.trustHeading}</h2>
+      <p class="t-body mb-4 text-body">
+        {homeText.approach.trust1}
+      </p>
+      <p class="t-body text-body">
+        {homeText.approach.trust2}
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-7 text-navy shadow-sm">
+      <h2 class="t-h2 mb-3 text-navy">{homeText.approach.vowHeading}</h2>
+      <p class="t-body mb-5 text-navy">
+        {homeText.approach.vow}
+      </p>
+      <a href="#patna-clinic" class="inline-flex items-center rounded bg-navy px-4 py-2 text-sm font-bold text-white no-underline hover:bg-navy-hover">{L.callLabel}</a>
+    </div>
+  </section>
+  </Fragment>
+  )}
+<Reveal />
+</BaseLayout>

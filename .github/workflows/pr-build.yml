@@ -1,0 +1,30 @@
+# Builds the site for every pull request into main, so a branch that breaks the build cannot be merged
+# once branch protection requires this check. Uses the same build settings as pages.yml.
+name: PR build check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-build-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Runs the language check first; the build stops on its errors.
+      - run: npx astro build
+        env:
+          SITE_TARGET: cloudflare
+          SITE_URL: https://raghavannaturopathy.in

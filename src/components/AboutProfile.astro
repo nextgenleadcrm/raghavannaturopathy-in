@@ -1,0 +1,235 @@
+---
+// Founder-profile layout of the About page: hero, profile, vision, interests, philosophy, inspirations
+// and guiding principle. AboutView uses it when the language's about.json has a "profile" section
+// (today English; src/content/en/pages/about.json). All text comes from that file.
+import { url } from '../lib/url';
+import { callLink } from '../lib/contact';
+import { site } from '../config/site';
+import { t, type Lang } from '../i18n';
+import { getContent, pageUrl } from '../i18n/pages';
+import MidCta from './MidCta.astro';
+import Img from './Img.astro';
+
+interface Props {
+  lang: Lang;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  about: any;
+}
+const { lang, about } = Astro.props;
+const { profile, vision, interests, philosophy, inspirations, principle } = about;
+const { bookingLabel } = getContent(lang, 'settings');
+
+// Decorative icons for the three vision cards, in order: compass, flask, network.
+const visionIcons = [
+  '<circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5"/>',
+  '<path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/>',
+  '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.3M18 8l-5 8.3"/>',
+];
+// Decorative icons for the highlights next to the profile text: hospital, graduation cap, target.
+const highlightIcons = [
+  '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M12 9v6M9 12h6"/>',
+  '<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+];
+const two = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<!-- Hero -->
+<section class="relative bg-gradient-to-br from-sky via-mist to-white px-6 py-6 max-md:px-4 max-md:py-4">
+  <div class="relative mx-auto max-w-[1180px] overflow-hidden rounded-2xl bg-cover bg-right max-md:bg-[center_top]" style={`background-image: linear-gradient(90deg, rgba(243,244,250,1) 0%, rgba(243,244,250,0.97) 40%, rgba(243,244,250,0) 62%), url('${url('/images/founder-banner.webp')}');`}>
+  <div
+    class="pointer-events-none absolute inset-0 opacity-60"
+    style="background-image: radial-gradient(rgba(46,49,146,0.09) 1px, transparent 1px); background-size: 22px 22px;"
+    aria-hidden="true"
+  >
+  </div>
+  <!-- On phones the text is full width, so a mist layer keeps it readable over the photo -->
+  <div class="pointer-events-none absolute inset-0 hidden bg-mist/85 max-md:block" aria-hidden="true"></div>
+  <div class="relative grid w-full grid-cols-[1.25fr_0.75fr] items-center gap-12 px-6 py-14 max-lg:gap-8 max-md:grid-cols-1 max-md:px-4 max-md:py-9">
+    <div>
+      <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-navy/15 bg-white/80 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-navy">
+        <span class="size-1.5 rounded-full bg-navy" aria-hidden="true"></span>
+        {profile.eyebrow}
+      </span>
+      <h1 class="t-display mb-3 text-title">
+        {profile.name}
+        <span class="ml-2 inline-block translate-y-[-0.35em] rounded-md bg-navy px-2.5 py-1 align-middle text-[13px] font-bold tracking-wide text-white">
+          {profile.credentials}
+        </span>
+      </h1>
+      <p class="t-lead mb-2 max-w-[620px] font-semibold text-navy">{profile.headline}</p>
+      <p class="t-small mb-7 text-gray-600">{profile.role}</p>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href={site.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center rounded bg-navy px-5 py-2.5 text-sm font-bold text-white no-underline shadow-sm transition hover:-translate-y-px hover:bg-navy-hover"
+        >
+          {bookingLabel}
+        </a>
+        <a href={callLink} class="inline-flex items-center rounded border border-navy bg-white/70 px-5 py-2.5 text-sm font-bold text-navy no-underline hover:bg-white">
+          {t(lang, 'common.call')}
+        </a>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<div class="mx-auto w-full max-w-[1180px] px-6 max-md:px-4">
+  <!-- Profile -->
+  <section class="grid grid-cols-[1.4fr_1fr] gap-10 py-10 max-lg:gap-7 max-md:grid-cols-1 max-md:py-7">
+    <div class="space-y-4">
+      {profile.intro.map((p: string, i: number) => <p class={i === 0 ? 't-lead text-title' : 't-body text-body'}>{p}</p>)}
+    </div>
+    <dl class="flex flex-col gap-3 self-start rounded-xl border border-gray-200 bg-mist p-5">
+      {
+        profile.highlights.map((h: { label: string; text: string }, i: number) => (
+          <div class="flex items-start gap-3">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-navy shadow-sm">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={highlightIcons[i % highlightIcons.length]} />
+            </span>
+            <div>
+              <dt class="text-[11px] font-bold uppercase tracking-[0.1em] text-navy/70">{h.label}</dt>
+              <dd class="text-[14px] font-semibold leading-snug text-title">{h.text}</dd>
+            </div>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <!-- Vision -->
+  <section class="grid grid-cols-3 gap-3 pb-14 max-lg:grid-cols-1 max-md:pb-9">
+    {
+      vision.sections.map((s: { heading: string; paragraphs: string[] }, i: number) => (
+        <article class="feature-card relative flex flex-col rounded-xl border border-gray-200 border-t-4 border-t-navy bg-white p-6 shadow-sm">
+          <div class="mb-4 flex items-center justify-between">
+            <span class="flex size-11 items-center justify-center rounded-full bg-sky text-navy">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={visionIcons[i % visionIcons.length]} />
+            </span>
+            <span class="text-3xl font-extrabold text-navy/10" aria-hidden="true">{two(i)}</span>
+          </div>
+          <h2 class="t-h3 mb-3 text-navy">{s.heading}</h2>
+          <div class="space-y-3">
+            {s.paragraphs.map((p) => <p class="t-body text-body">{p}</p>)}
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <!-- Clinical and research interests -->
+  <section class="mb-14 rounded-xl bg-mist px-7 py-6 max-md:mb-9 max-md:px-5">
+    <h2 class="t-h3 mb-4 text-title">{interests.heading}</h2>
+    <ul class="flex flex-wrap gap-2.5">
+      {
+        interests.items.map((item: { title: string; href: string }) => (
+          <li>
+            {item.href ? (
+              <a
+                href={pageUrl(lang, item.href)}
+                class="inline-flex items-center gap-1.5 rounded-full border border-navy/20 bg-white px-3.5 py-1.5 text-[13.5px] font-semibold text-navy no-underline transition hover:border-navy hover:bg-navy hover:text-white"
+              >
+                {item.title}
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </a>
+            ) : (
+              <span class="inline-flex items-center rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-[13.5px] font-semibold text-body">{item.title}</span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</div>
+
+<!-- Guiding philosophy -->
+<section class="relative overflow-hidden bg-sky/40 px-6 py-7 text-title max-md:px-4 max-md:py-8">
+  <svg class="pointer-events-none absolute -left-6 -top-10 size-56 rotate-180 text-navy/5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z" />
+  </svg>
+  <figure class="relative mx-auto max-w-[860px] text-center">
+    <h2 class="mb-6 text-xs font-bold uppercase tracking-[0.18em] text-navy">{philosophy.heading}</h2>
+    <blockquote>
+      <p class="t-quote text-justify [text-align-last:center]">“{philosophy.quote}”</p>
+    </blockquote>
+    <figcaption class="mt-7">
+      <span class="block text-[15px] font-bold">{philosophy.name}</span>
+      <span class="t-small block text-muted">{philosophy.role}</span>
+    </figcaption>
+    <p class="mx-auto mt-8 max-w-[560px] border-t border-navy/15 pt-6 text-[15px] italic text-navy">{philosophy.tagline}</p>
+  </figure>
+</section>
+
+<div class="mx-auto w-full max-w-[1180px] px-6 max-md:px-4">
+  <!-- Inspirations -->
+  <section class="py-10 max-md:py-7">
+    <div class="mx-auto mb-9 max-w-[820px] text-center">
+      <h2 class="t-h2 mb-3 text-title">{inspirations.heading}</h2>
+      <div class="mx-auto mb-4 h-1 w-14 rounded bg-navy"></div>
+      <p class="t-body text-justify text-muted [text-align-last:center]">{inspirations.intro}</p>
+    </div>
+
+    <h3 class="t-h3 mb-5 text-navy">{inspirations.listHeading}</h3>
+    <div class="grid grid-cols-2 gap-3 max-lg:grid-cols-1">
+      {
+        inspirations.items.map((p: { name: string; field: string; image: string; text: string }, i: number) => (
+          <article class="flex gap-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm max-sm:flex-col">
+            <Img
+              src={p.image}
+              alt={p.name}
+              sizes="(min-width: 640px) 128px, 100vw"
+              class="h-36 w-32 shrink-0 rounded-lg object-cover max-sm:h-48 max-sm:w-full"
+            />
+            <div>
+              <div class="flex items-baseline justify-between gap-3">
+                <h4 class="t-h3 text-title">{p.name}</h4>
+                <span class="shrink-0 text-xs font-bold text-navy/50">{two(i)}</span>
+              </div>
+              <p class="mb-3 mt-1 inline-block rounded bg-sky/60 px-2 py-0.5 text-xs font-semibold text-navy">{p.field}</p>
+              <p class="text-[13.5px] leading-relaxed text-body">{p.text}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <article class="mt-5 rounded-xl border border-sky bg-gradient-to-br from-mist to-white p-6 max-md:p-5">
+      <div class="mb-3 flex items-baseline justify-between gap-3">
+        <h4 class="t-h3 text-title">{inspirations.broader.heading}</h4>
+        <span class="shrink-0 text-xs font-bold text-navy/50">{two(inspirations.items.length)}</span>
+      </div>
+      <p class="t-body mb-4 text-body">{inspirations.broader.text}</p>
+      <ul class="flex flex-wrap gap-2">
+        {inspirations.broader.fields.map((f: string) => <li class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-navy shadow-sm">{f}</li>)}
+      </ul>
+    </article>
+  </section>
+
+  <!-- Guiding principle -->
+  <section class="pb-14 max-md:pb-9">
+    <div class="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm max-md:p-5">
+      <h2 class="t-h2 mb-6 text-center text-title">{principle.heading}</h2>
+      <ol class="mb-6 grid grid-cols-3 gap-4 max-md:grid-cols-1">
+        {
+          principle.steps.map((step: string, i: number) => (
+            <li class="relative rounded-xl bg-mist px-5 py-5 text-center">
+              <span class="mx-auto mb-2 flex size-8 items-center justify-center rounded-full bg-navy text-sm font-bold text-white">{i + 1}</span>
+              <span class="block text-[15px] font-bold text-navy">{step}</span>
+              {i < principle.steps.length - 1 && (
+                <svg class="absolute -right-[17px] top-1/2 z-10 size-[18px] -translate-y-1/2 text-navy/40 max-md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+      <p class="t-body mx-auto max-w-[820px] text-center text-body">{principle.text}</p>
+    </div>
+  </section>
+
+  <MidCta lang={lang} />
+</div>

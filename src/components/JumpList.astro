@@ -1,0 +1,154 @@
+---
+// "On this page": jump links to the sections of the page. Section ids come from the page content.
+// - The list card under the hero: open on desktop, collapsed on mobile (a long list would fill the screen).
+// - Once the card has scrolled away, a slim bar stays under the header with the current section and
+//   the same list as a dropdown, plus a reading-progress line (docs/plan/08-site-improvement-plan.md, D1).
+// - A back-to-top button shows after about two screens (D3).
+// Without JavaScript the card stays open and the bar and button never show.
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  items: { id: string; label: string }[];
+}
+const { lang, items } = Astro.props;
+const heading = t(lang, 'jumpList.heading');
+const backToTop = t(lang, 'common.backToTop');
+const chip =
+  'inline-block rounded-full bg-sky px-3 py-1.5 text-sm font-semibold text-navy no-underline hover:bg-navy hover:text-white aria-[current=true]:bg-navy aria-[current=true]:text-white';
+const chevron = '<path d="m6 9 6 6 6-6"/>';
+---
+
+<nav aria-label={heading} data-jump class="mb-4 rounded-xl border border-gray-200 bg-white shadow-sm">
+  <details data-desktop-open open class="group/jl">
+    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+      <span class="text-sm font-bold uppercase tracking-wide text-navy">{heading} <span class="font-semibold text-navy/50">({items.length})</span></span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-navy transition group-open/jl:rotate-180" set:html={chevron} />
+    </summary>
+    <ul class="flex flex-wrap gap-2 px-5 pb-5">
+      {items.map((i) => <li><a href={`#${i.id}`} data-jump-link={i.id} class={chip}>{i.label}</a></li>)}
+    </ul>
+  </details>
+</nav>
+
+<!-- Sticky bar: shown by the script once the card above is out of view -->
+<div data-jump-bar hidden class="fixed inset-x-0 top-[var(--header-h,61px)] z-40 border-b border-line bg-white/95 shadow-sm backdrop-blur">
+  <div class="relative mx-auto flex max-w-[1180px] items-center px-6 max-md:px-4">
+    <button type="button" data-jump-toggle aria-expanded="false" aria-controls="jump-panel" class="group/tg flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 text-left">
+      <span class="shrink-0 text-xs font-bold uppercase tracking-wide text-navy/60">{heading}</span>
+      <span data-jump-current class="truncate text-sm font-semibold text-navy"></span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ml-auto shrink-0 text-navy transition group-aria-expanded/tg:rotate-180" set:html={chevron} />
+    </button>
+    <ul id="jump-panel" hidden class="absolute inset-x-6 top-full max-h-[60vh] overflow-y-auto rounded-b-xl border border-t-0 border-line bg-white p-3 shadow-lg max-md:inset-x-2">
+      {items.map((i) => (
+        <li>
+          <a href={`#${i.id}`} data-jump-link={i.id} class="block rounded-md px-3 py-2.5 text-sm font-semibold text-navy no-underline hover:bg-sky aria-[current=true]:bg-navy aria-[current=true]:text-white">{i.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div data-jump-progress class="h-0.5 origin-left scale-x-0 bg-navy" aria-hidden="true"></div>
+</div>
+
+<button
+  type="button"
+  data-to-top
+  hidden
+  aria-label={backToTop}
+  title={backToTop}
+  class="fixed right-5 bottom-6 z-40 flex size-12 cursor-pointer items-center justify-center rounded-full bg-navy text-white shadow-lg ring-2 ring-white transition hover:bg-navy-hover max-md:bottom-24"
+>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
+</button>
+
+<script>
+  // Collapsible blocks that start open on desktop and closed on mobile (this list, the references).
+  if (!window.matchMedia('(min-width: 768px)').matches) {
+    document.querySelectorAll<HTMLDetailsElement>('details[data-desktop-open]').forEach((d) => (d.open = false));
+  }
+
+  const card = document.querySelector<HTMLElement>('[data-jump]');
+  const bar = document.querySelector<HTMLElement>('[data-jump-bar]');
+  const toggle = bar?.querySelector<HTMLButtonElement>('[data-jump-toggle]');
+  const panel = document.getElementById('jump-panel');
+  const current = bar?.querySelector<HTMLElement>('[data-jump-current]');
+  const progress = bar?.querySelector<HTMLElement>('[data-jump-progress]');
+  const toTop = document.querySelector<HTMLButtonElement>('[data-to-top]');
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-jump-link]')];
+  const sections = [...new Set(links.map((a) => a.dataset.jumpLink!))]
+    .map((id) => document.getElementById(id))
+    .filter((s): s is HTMLElement => !!s);
+
+  if (card && bar && toggle && panel && current && progress && sections.length) {
+    const setPanel = (open: boolean) => {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', () => setPanel(panel.hidden));
+    panel.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) setPanel(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (!bar.contains(e.target as Node)) setPanel(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        setPanel(false);
+        toggle.focus();
+      }
+    });
+
+    // The bar sits right under the sticky header. The header's height changes with its theme (the logo
+    // tile), so the value follows the header's size: read once at load, it left a gap after a switch.
+    const setHeaderH = () => {
+      if (header) document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+    };
+    setHeaderH();
+    window.addEventListener('resize', setHeaderH);
+    if (header) new ResizeObserver(setHeaderH).observe(header, { box: 'border-box' });
+
+    new IntersectionObserver(([e]) => {
+      const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+      bar.hidden = !show;
+      if (!show) setPanel(false);
+    }).observe(card);
+
+    // Current section: the last one whose top has passed a line a third of the way down the screen.
+    let active: string | null = null;
+    const update = () => {
+      const line = window.innerHeight / 3;
+      let id = '';
+      for (const s of sections) if (s.getBoundingClientRect().top <= line) id = s.id;
+      if (id !== active) {
+        active = id;
+        links.forEach((a) => (a.dataset.jumpLink === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+        current.textContent = links.find((a) => a.dataset.jumpLink === id)?.textContent?.trim() ?? '';
+      }
+      const doc = document.documentElement;
+      const ratio = Math.min(1, doc.scrollTop / Math.max(1, doc.scrollHeight - window.innerHeight));
+      progress.style.transform = `scaleX(${ratio})`;
+      if (toTop) toTop.hidden = window.scrollY < window.innerHeight * 2;
+    };
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          update();
+          ticking = false;
+        });
+      },
+      { passive: true },
+    );
+    update();
+  }
+
+  toTop?.addEventListener('click', () => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
+  });
+</script>

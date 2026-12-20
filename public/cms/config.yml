@@ -1,0 +1,447 @@
+# Decap CMS configuration for /cms.
+# The Hindi site (docs/plan/12-hindi-site-split.md). The phone numbers and WhatsApp link
+# (src/content/settings.json) are also in the English site (raghavannaturopathy-com): change them there too.
+# Editing a field commits the change to the GitHub repo; Cloudflare Pages then rebuilds the site.
+# Login needs a GitHub OAuth app and an auth endpoint (see docs/plan/01-migration-plan.md, Phase 4).
+# Until then, set base_url to the deployed site and auth_endpoint to the OAuth route.
+
+backend:
+  name: github
+  repo: nextgenleadcrm/raghavannaturopathy-in
+  branch: main
+  base_url: https://raghavannaturopathy.in
+  auth_endpoint: api/auth
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: home
+    label: "Home page"
+    label_singular: "Home page"
+    description: "Text and lists on the Home page. In paragraphs, wrap text in **double asterisks** for bold, ~~tildes~~ for the navy-title colour, and __double underscores__ for plain bold."
+    files:
+      - name: home
+        label: "Home page lists"
+        file: src/content/hi/home.json
+        fields:
+          - { label: "Search result: title and description", name: meta, widget: object, hint: "Browser tab title and the text shown in search results", fields: [ { label: "Title", name: title, widget: string }, { label: "Description", name: description, widget: text } ] }
+          - label: "Problems we help with (cards)"
+            name: diseases
+            widget: list
+            summary: "{{title}}"
+            fields:
+              - { label: "Title", name: title, widget: string }
+              - { label: "Link", name: href, widget: string }
+              - { label: "Text", name: text, widget: text }
+              - { label: "Photo", name: image, widget: image, required: false }
+          - label: "Scientific protocol table"
+            name: protocolRows
+            widget: list
+            summary: "{{step}}"
+            fields:
+              - { label: "Step", name: step, widget: string }
+              - { label: "What is done", name: what, widget: text }
+              - { label: "Aim", name: aim, widget: text }
+          - label: "Why choose us"
+            name: whyUs
+            widget: list
+            summary: "{{label}}"
+            fields:
+              - { label: "Heading", name: label, widget: string }
+              - { label: "Text", name: text, widget: text }
+          - label: "Expertise points"
+            name: expertise
+            widget: list
+            summary: "{{title}}"
+            fields:
+              - { label: "Title", name: title, widget: string }
+              - { label: "Sub-text", name: sub, widget: text }
+          - label: "Online support points"
+            name: onlineSupport
+            widget: list
+            summary: "{{title}}"
+            fields:
+              - { label: "Title", name: title, widget: string }
+              - { label: "Sub-text", name: sub, widget: text }
+          - label: "Inspirations"
+            name: inspirations
+            widget: list
+            summary: "{{name}}"
+            fields:
+              - { label: "Name", name: name, widget: string }
+              - { label: "Text", name: text, widget: text }
+              - { label: "Photo", name: image, widget: image }
+          - label: "Home text"
+            name: text
+            widget: object
+            collapsed: false
+            fields:
+              - label: "Hero"
+                name: hero
+                widget: object
+                fields:
+                  - { label: "Heading", name: heading, widget: text }
+                  - { label: "Body", name: body, widget: text }
+              - label: "Scientific protocol"
+                name: protocol
+                widget: object
+                fields:
+                  - { label: "Heading", name: heading, widget: text }
+                  - { label: "Intro", name: intro, widget: text }
+              - { label: "Why choose us heading", name: whyHeading, widget: string }
+              - label: "Modern naturopathy"
+                name: modern
+                widget: object
+                fields:
+                  - { label: "Heading", name: heading, widget: text }
+                  - { label: "Intro", name: intro, widget: text }
+              - label: "Online support"
+                name: support
+                widget: object
+                fields:
+                  - { label: "Heading", name: heading, widget: text }
+                  - { label: "Intro", name: intro, widget: text }
+              - label: "Inspirations"
+                name: inspirations
+                widget: object
+                fields:
+                  - { label: "Heading", name: heading, widget: text }
+                  - { label: "Intro", name: intro, widget: text }
+              - { label: "Problems we help with heading", name: diseasesHeading, widget: string }
+              - label: "Our team"
+                name: team
+                widget: object
+                fields:
+                  - { label: "Heading", name: heading, widget: text }
+                  - { label: "Ratnesh bio", name: ratnesh, widget: text }
+                  - { label: "Vijay Raghavan bio", name: vijay, widget: text }
+              - label: "Our centre"
+                name: centre
+                widget: object
+                fields:
+                  - { label: "Heading", name: heading, widget: text }
+                  - { label: "Paragraph 1", name: p1, widget: text }
+                  - { label: "Paragraph 2", name: p2, widget: text }
+              - label: "New life"
+                name: newLife
+                widget: object
+                fields:
+                  - { label: "Heading", name: heading, widget: text }
+                  - { label: "Paragraph 1", name: p1, widget: text }
+                  - { label: "Paragraph 2", name: p2, widget: text }
+                  - { label: "Paragraph 3", name: p3, widget: text }
+              - label: "Why our treatment is different"
+                name: approach
+                widget: object
+                fields:
+                  - { label: "Heading", name: heading, widget: string }
+                  - { label: "Intro", name: p1, widget: text }
+                  - { label: "Trust heading", name: trustHeading, widget: string }
+                  - { label: "Trust paragraph 1", name: trust1, widget: text }
+                  - { label: "Trust paragraph 2", name: trust2, widget: text }
+                  - { label: "Promise heading", name: vowHeading, widget: string }
+                  - { label: "Promise text", name: vow, widget: text }
+          - label: "Short labels"
+            name: labels
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "Protocol badge", name: protocolBadge, widget: string }
+              - { label: "Table headers (3)", name: tableHeaders, widget: list, value_field: "*" }
+              - { label: "Feature box heading", name: featureHeading, widget: string }
+              - { label: "Feature box points (4)", name: features, widget: list, value_field: "*" }
+              - { label: "Expertise heading", name: expertiseHeading, widget: string }
+              - { label: "Pills (3)", name: pills, widget: list, value_field: "*" }
+              - { label: "Root cause heading", name: rootCauseHeading, widget: string }
+              - { label: "Approach points (5)", name: approachPoints, widget: list, value_field: "*" }
+              - { label: "Read more link text", name: readMore, widget: string }
+              - { label: "Call button text", name: callLabel, widget: string }
+
+  - name: settings
+    label: "Site settings"
+    label_singular: "Site settings"
+    description: "Phone numbers, WhatsApp link, clinic address and footer text. Changes appear on every page. Phone numbers are shared by all languages; the address and footer text are per language."
+    files:
+      - name: contact
+        label: "Phone numbers and WhatsApp (all languages)"
+        file: src/content/settings.json
+        fields:
+          - { label: "WhatsApp link", name: whatsappUrl, widget: string, hint: "https://wa.me/91 followed by the number" }
+          - { label: "Patna clinic phone numbers (one per line, no +91)", name: patnaPhones, widget: text, hint: "Shown in the footer and on the Contact page" }
+          - { label: "Purnia clinic phone numbers (one per line, no +91)", name: purniaPhones, widget: text, hint: "Shown in the footer and on the Contact page" }
+          - { label: "Patna Google Maps place id (optional)", name: patnaMapCid, widget: string, required: false, hint: "The cid= number in the clinic's Google Maps link. Maps and Get directions then open that exact place; leave empty to search the address." }
+          - { label: "Purnia Google Maps place id (optional)", name: purniaMapCid, widget: string, required: false, hint: "The cid= number in the clinic's Google Maps link. Maps and Get directions then open that exact place; leave empty to search the address." }
+      - name: text_hi
+        label: "Address, footer and booking text (Hindi)"
+        file: src/content/hi/settings.json
+        fields:
+          - { label: "Patna clinic address", name: patnaAddress, widget: text }
+          - { label: "Footer tagline", name: footerTagline, widget: text }
+          - { label: "Copyright line", name: copyright, widget: string }
+          - { label: "Booking button label", name: bookingLabel, widget: string }
+
+  - name: diseases
+    label: "Disease pages"
+    label_singular: "Disease page"
+    description: "Text for the seven disease pages. Each file is one page. A page is a list of sections, shown in order; use the + button to add one. Each item in a list is its own line or box."
+    files:
+      - name: kidney
+        label: "Kidney care"
+        file: src/content/hi/diseases/kidney.json
+        fields: &diseaseFields
+          - { label: "Search result: title and description", name: meta, widget: object, hint: "Browser tab title and the text shown in search results", fields: [ { label: "Title", name: title, widget: string }, { label: "Description", name: description, widget: text } ] }
+          - { label: "Eyebrow", name: eyebrow, widget: string }
+          - { label: "Heading", name: title, widget: string }
+          - { label: "Intro", name: intro, widget: text }
+          - { label: "Hero image", name: image, widget: object, fields: [ { label: "Image", name: src, widget: image }, { label: "Alt text", name: alt, widget: string } ] }
+          - { label: "Notice box under the hero image", name: notice, widget: text, required: false }
+          - label: "Sections"
+            name: sections
+            widget: list
+            summary: "{{heading}}"
+            hint: "The sections, in page order. Keep each section id unchanged: the links at the top of the page use it."
+            fields:
+              - { label: "Section id (keep unchanged)", name: id, widget: string, hint: "The table with id comparison is where the mid-page call to action goes, so keep that id on the comparison table." }
+              - { label: "Section heading", name: heading, widget: string }
+              - { label: "Paragraphs", name: paragraphs, widget: list, value_field: "*", required: false }
+              - label: "Points"
+                name: items
+                widget: list
+                required: false
+                summary: "{{title}}"
+                hint: "A point with a bold title, or a plain point with the title left empty."
+                fields:
+                  - { label: "Bold title (optional)", name: title, widget: string, required: false }
+                  - { label: "Text", name: text, widget: text, required: false }
+              - label: "Photos"
+                name: figures
+                widget: list
+                required: false
+                summary: "{{alt}}"
+                hint: "Leave a photo empty to show a 'photo needed' box."
+                fields:
+                  - { label: "Photo", name: src, widget: image, required: false }
+                  - { label: "Alt text", name: alt, widget: string }
+              - label: "Single image (for sections with one picture)"
+                name: image
+                widget: object
+                required: false
+                fields:
+                  - { label: "Image", name: src, widget: image, required: false }
+                  - { label: "Alt text", name: alt, widget: string, required: false }
+              - label: "Table"
+                name: table
+                widget: object
+                required: false
+                fields:
+                  - { label: "Column headings", name: headers, widget: list, value_field: "*" }
+                  - label: "Rows"
+                    name: rows
+                    widget: list
+                    value_field: "*"
+                    field: { label: "Cells in the row", name: cells, widget: list, value_field: "*" }
+              - { label: "Table style ('live' for the blue-header table, otherwise empty)", name: tableStyle, widget: string, required: false }
+          - { label: "Consultation", name: consultation, widget: object, fields: [ { label: "Heading", name: heading, widget: string }, { label: "Intro", name: intro, widget: text } ] }
+
+      - name: diabetes
+        label: "Diabetes care"
+        file: src/content/hi/diseases/diabetes.json
+        fields: *diseaseFields
+
+      - name: cancer
+        label: "Cancer care"
+        file: src/content/hi/diseases/cancer.json
+        fields: *diseaseFields
+
+      - name: liver
+        label: "Liver care"
+        file: src/content/hi/diseases/liver.json
+        fields:
+          - { label: "Search result: title and description", name: meta, widget: object, hint: "Browser tab title and the text shown in search results", fields: [ { label: "Title", name: title, widget: string }, { label: "Description", name: description, widget: text } ] }
+          - { label: "Eyebrow", name: eyebrow, widget: string }
+          - { label: "Heading", name: title, widget: string }
+          - { label: "Intro", name: intro, widget: text }
+          - { label: "Hero image", name: image, widget: object, fields: [ { label: "Image", name: src, widget: image }, { label: "Alt text", name: alt, widget: string } ] }
+          - { label: "Emergency signs", name: emergency, widget: object, fields: [ { label: "Title", name: title, widget: string }, { label: "Signs (one per item)", name: items, widget: list, value_field: "*" } ] }
+          - { label: "Medicines notice", name: medicines, widget: object, fields: [ { label: "Title", name: title, widget: string }, { label: "Text", name: text, widget: text } ] }
+          - label: "Failure of the liver"
+            name: failure
+            widget: object
+            fields:
+              - { label: "Heading", name: heading, widget: string }
+              - { label: "Paragraphs", name: paragraphs, widget: list, value_field: "*" }
+              - { label: "Photos", name: figures, widget: list, summary: "{{alt}}", required: false, hint: "Leave a photo empty to show a 'photo needed' box.", fields: [ { label: "Photo", name: src, widget: image, required: false }, { label: "Alt text", name: alt, widget: string } ] }
+          - label: "Science of the treatment"
+            name: science
+            widget: object
+            fields:
+              - { label: "Heading", name: heading, widget: string }
+              - { label: "Intro", name: intro, widget: text }
+              - { label: "Principles heading", name: principlesHeading, widget: string }
+              - { label: "Principles (one per item)", name: principles, widget: list, value_field: "*" }
+              - { label: "How it works heading", name: howHeading, widget: string }
+              - { label: "How it works", name: how, widget: text }
+              - { label: "Points (one per item)", name: items, widget: list, value_field: "*" }
+              - { label: "Photos", name: figures, widget: list, summary: "{{alt}}", required: false, hint: "Leave a photo empty to show a 'photo needed' box.", fields: [ { label: "Photo", name: src, widget: image, required: false }, { label: "Alt text", name: alt, widget: string } ] }
+          - label: "Comparison table"
+            name: comparison
+            widget: object
+            fields:
+              - { label: "Heading", name: heading, widget: string }
+              - { label: "Intro", name: intro, widget: text }
+              - label: "Table"
+                name: table
+                widget: object
+                fields:
+                  - { label: "Column headings", name: headers, widget: list, value_field: "*" }
+                  - label: "Rows"
+                    name: rows
+                    widget: list
+                    value_field: "*"
+                    field: { label: "Cells in the row", name: cells, widget: list, value_field: "*" }
+          - label: "Fatty liver"
+            name: fattyLiver
+            widget: object
+            fields:
+              - { label: "Heading", name: heading, widget: string }
+              - { label: "Paragraphs", name: paragraphs, widget: list, value_field: "*" }
+              - { label: "Photos", name: figures, widget: list, summary: "{{alt}}", required: false, hint: "Leave a photo empty to show a 'photo needed' box.", fields: [ { label: "Photo", name: src, widget: image, required: false }, { label: "Alt text", name: alt, widget: string } ] }
+          - label: "Cirrhosis"
+            name: cirrhosis
+            widget: object
+            fields:
+              - { label: "Heading", name: heading, widget: string }
+              - { label: "Paragraphs", name: paragraphs, widget: list, value_field: "*" }
+              - { label: "Image", name: image, widget: object, fields: [ { label: "Image", name: src, widget: image }, { label: "Alt text", name: alt, widget: string } ] }
+          - label: "Hepatitis"
+            name: hepatitis
+            widget: object
+            fields:
+              - { label: "Heading", name: heading, widget: string }
+              - { label: "Paragraphs", name: paragraphs, widget: list, value_field: "*" }
+              - { label: "Sub-heading", name: subheading, widget: string }
+              - { label: "Sub-paragraphs", name: subparagraphs, widget: list, value_field: "*" }
+              - { label: "Intro", name: intro, widget: text }
+              - label: "Points"
+                name: items
+                widget: list
+                summary: "{{title}}"
+                fields:
+                  - { label: "Bold title", name: title, widget: string }
+                  - { label: "Text", name: text, widget: text }
+              - { label: "Closing text", name: closing, widget: text }
+              - { label: "Photos", name: figures, widget: list, summary: "{{alt}}", required: false, hint: "Leave a photo empty to show a 'photo needed' box.", fields: [ { label: "Photo", name: src, widget: image, required: false }, { label: "Alt text", name: alt, widget: string } ] }
+              - { label: "Photos for the sub-section", name: subFigures, widget: list, summary: "{{alt}}", required: false, fields: [ { label: "Photo", name: src, widget: image, required: false }, { label: "Alt text", name: alt, widget: string } ] }
+          - { label: "Consultation", name: consultation, widget: object, fields: [ { label: "Heading", name: heading, widget: string }, { label: "Intro", name: intro, widget: text } ] }
+
+      - name: heart-diseases
+        label: "Heart care"
+        file: src/content/hi/diseases/heart-diseases.json
+        fields: *diseaseFields
+
+      - name: autoimmune-diseases
+        label: "Autoimmune care"
+        file: src/content/hi/diseases/autoimmune-diseases.json
+        fields: *diseaseFields
+
+      - name: neurology
+        label: "Neurology care"
+        file: src/content/hi/diseases/neurology.json
+        fields: *diseaseFields
+
+      - name: sexology
+        label: "Sexology care"
+        file: src/content/hi/diseases/sexology.json
+        fields: *diseaseFields
+
+      - name: digestive
+        label: "Digestive care"
+        file: src/content/hi/diseases/digestive.json
+        fields: *diseaseFields
+
+  - name: pages
+    label: "Other pages"
+    label_singular: "Page"
+    description: "Text for About, Contact, Privacy Policy and Medical Disclaimer. In paragraphs, use **bold** for the title colour, ~~tildes~~ for title colour, __double underscores__ for plain bold, and {{double braces}} for a grey italic placeholder the owner still needs to fill in."
+    files:
+      - name: about
+        label: "About page"
+        file: src/content/hi/pages/about.json
+        fields:
+          - { label: "Search result: title and description", name: meta, widget: object, hint: "Browser tab title and the text shown in search results", fields: [ { label: "Title", name: title, widget: string }, { label: "Description", name: description, widget: text } ] }
+          - { label: "Heading", name: title, widget: text }
+          - { label: "Intro", name: intro, widget: text }
+          - { label: "Approach", name: approach, widget: object, fields: [ { label: "Heading", name: heading, widget: string }, { label: "Text", name: text, widget: text } ] }
+          - { label: "Services", name: services, widget: object, fields: [ { label: "Heading", name: heading, widget: string }, { label: "Cards", name: items, widget: list, summary: "{{title}}", fields: [ { label: "Title", name: title, widget: string }, { label: "Text", name: text, widget: text }, { label: "Link", name: href, widget: string } ] } ] }
+          - { label: "Team", name: team, widget: object, fields: [ { label: "Heading", name: heading, widget: string }, { label: "Names (one per item)", name: items, widget: list, value_field: "*" } ] }
+          - { label: "Facilities", name: facilities, widget: object, fields: [ { label: "Heading", name: heading, widget: string }, { label: "Items (one per item)", name: items, widget: list, value_field: "*" } ] }
+          - { label: "Purpose", name: purpose, widget: object, fields: [ { label: "Heading", name: heading, widget: string }, { label: "Text", name: text, widget: text } ] }
+          - { label: "Welcome line", name: welcome, widget: text }
+
+      - name: contact
+        label: "Contact page"
+        file: src/content/hi/pages/contact.json
+        fields:
+          - { label: "Search result: title and description", name: meta, widget: object, hint: "Browser tab title and the text shown in search results", fields: [ { label: "Title", name: title, widget: string }, { label: "Description", name: description, widget: text } ] }
+          - { label: "Heading", name: title, widget: string }
+          - { label: "Intro", name: intro, widget: text }
+          - { label: "Section heading", name: heading, widget: string }
+          - { label: "WhatsApp button text", name: whatsappLabel, widget: string }
+          - { label: "WhatsApp link", name: whatsappUrl, widget: string }
+          - { label: "Branches", name: branches, widget: list, summary: "{{name}}", fields: [ { label: "Name", name: name, widget: string }, { label: "Doctor (leave empty if none)", name: doctor, widget: string, required: false }, { label: "Address", name: address, widget: text }, { label: "Clinic (for its phone numbers, set in Site settings)", name: clinic, widget: select, options: ["patna", "purnia"] }, { label: "Opening hours (leave empty until confirmed)", name: hours, widget: text, required: false } ] }
+          - { label: "Phone heading", name: phoneHeading, widget: string }
+          - { label: "Map heading", name: mapHeading, widget: string }
+          - { label: "Map embed link", name: mapSrc, widget: string }
+
+      - name: privacy
+        label: "Privacy Policy"
+        file: src/content/hi/pages/privacy.json
+        fields:
+          - { label: "Search result: title and description", name: meta, widget: object, hint: "Browser tab title and the text shown in search results", fields: [ { label: "Title", name: title, widget: string }, { label: "Description", name: description, widget: text } ] }
+          - { label: "Draft notice (leave empty once final)", name: draft, widget: text, required: false }
+          - { label: "Heading", name: title, widget: string }
+          - { label: "Last updated label", name: lastUpdatedLabel, widget: string }
+          - { label: "Last updated date", name: lastUpdated, widget: string }
+          - label: "Sections"
+            name: sections
+            widget: list
+            summary: "{{heading}}"
+            fields:
+              - { label: "Heading", name: heading, widget: string }
+              - { label: "Paragraphs before the list", name: before, widget: list, value_field: "*", required: false }
+              - { label: "List items", name: bullets, widget: list, value_field: "*", required: false }
+              - { label: "Paragraphs after the list", name: after, widget: list, value_field: "*", required: false }
+          - label: "Contact section"
+            name: contact
+            widget: object
+            fields:
+              - { label: "Heading", name: heading, widget: string }
+              - { label: "Phone label", name: phoneLabel, widget: string }
+              - { label: "Phone number", name: phone, widget: string }
+              - { label: "Address line", name: address, widget: text }
+
+      - name: disclaimer
+        label: "Medical Disclaimer"
+        file: src/content/hi/pages/disclaimer.json
+        fields:
+          - { label: "Search result: title and description", name: meta, widget: object, hint: "Browser tab title and the text shown in search results", fields: [ { label: "Title", name: title, widget: string }, { label: "Description", name: description, widget: text } ] }
+          - { label: "Draft notice (leave empty once final)", name: draft, widget: text, required: false }
+          - { label: "Heading", name: title, widget: string }
+          - { label: "Last updated label", name: lastUpdatedLabel, widget: string }
+          - { label: "Last updated date", name: lastUpdated, widget: string }
+          - { label: "Emergency box", name: emergency, widget: object, fields: [ { label: "Title", name: title, widget: string }, { label: "Text", name: text, widget: text } ] }
+          - label: "Sections"
+            name: sections
+            widget: list
+            summary: "{{heading}}"
+            fields:
+              - { label: "Heading", name: heading, widget: string }
+              - { label: "Paragraphs", name: before, widget: list, value_field: "*" }
+          - label: "Questions section"
+            name: questions
+            widget: object
+            fields:
+              - { label: "Heading", name: heading, widget: string }
+              - { label: "Text before phone number", name: text, widget: text }
+              - { label: "Phone number", name: phone, widget: string }

@@ -1,0 +1,20 @@
+---
+// Pages in the page list (src/i18n/pages.ts) that this site does not have, because they exist only in
+// the other language (on .com today: /liver/, Hindi only). Their URL redirects to the other site, so old
+// links keep working (docs/plan/12-hindi-site-split.md). Page files in src/pages/ win over this route.
+import MovedPage from '../components/MovedPage.astro';
+import { pages, pageUrl, onThisSite, publishedLangs } from '../i18n/pages';
+
+export function getStaticPaths() {
+  return pages
+    .filter((page) => page.path !== '/' && !onThisSite(page.path) && publishedLangs(page.path).length)
+    .map((page) => ({
+      params: { elsewhere: page.path.slice(1, -1) },
+      props: { to: pageUrl(publishedLangs(page.path)[0], page.path), lang: publishedLangs(page.path)[0] },
+    }));
+}
+
+const { to, lang } = Astro.props as { to: string; lang: string };
+---
+
+<MovedPage to={to} lang={lang} />

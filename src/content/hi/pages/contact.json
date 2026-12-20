@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "title": "Contact Us",
+    "description": "Contact Raghavan Naturopathy in Patna (Vedant Hospital, Anisabad) or Purnia by phone or WhatsApp. Book an appointment with our naturopath team."
+  },
+  "title": "Contact Us",
+  "intro": "किसी भी प्रश्न, अपॉइंटमेंट या सलाह के लिए नीचे दिए गए नंबर या व्हाट्सएप पर सीधे संपर्क करें।",
+  "heading": "हमसे संपर्क करें",
+  "whatsappLabel": "WhatsApp",
+  "whatsappUrl": "https://wa.me/919231421484",
+  "branches": [
+    {
+      "name": "Patna Hospital",
+      "clinic": "patna",
+      "doctor": "Naturopath Vijay Raghavan",
+      "address": "Vedant Hospital, House No. 5, Near Bandhan Bank, Devi Asthan Road, New Harni Chak, Anisabad, Patna – 800002",
+      "mapQuery": "Vedant Hospital, New Harni Chak, Anisabad, Patna -800002"
+    },
+    {
+      "name": "Purnia Hospital",
+      "clinic": "purnia",
+      "doctor": "",
+      "address": "Raghavan Naturopathy, Naka Chawk, Kasba Road, Purnia City, Purnia, Bihar 854302",
+      "mapQuery": "Naka Chawk, Kasba Road, Purnia City, Purnia, Bihar 854302"
+    }
+  ],
+  "phoneHeading": "Phone",
+  "mapHeading": "Location Map",
+  "mapSrc": "https://maps.google.com/maps?q=Vedant%20Hospital,%20New%20Harni%20Chak,%20Anisabad,%20Patna%20-800002&t=&z=14&ie=UTF8&iwloc=&output=embed"
+}

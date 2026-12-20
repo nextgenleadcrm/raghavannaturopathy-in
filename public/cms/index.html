@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Content editor | Raghavan Naturopathy</title>
+    <script>
+      // Only let in people who passed the /admin login in this browser tab.
+      if (sessionStorage.getItem('cms-auth') !== 'ok') {
+        location.replace('../admin/');
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Decap CMS: edits site content in the GitHub repo. Config: /cms/config.yml -->
+    <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  </body>
+</html>

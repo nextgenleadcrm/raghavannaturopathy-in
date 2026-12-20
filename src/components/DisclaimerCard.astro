@@ -1,0 +1,29 @@
+---
+// Medical disclaimer card: white card, navy bar on the left, shield icon, small navy label.
+// Used for every disclaimer on the disease pages (the card above the booking row and the "disclaimer"
+// section), so a change here shows in all of them.
+// Props: label (optional), paragraphs (rich text), heading (true: the label is the section's h2),
+//        class (extra classes for placement, such as the overlap with the hero).
+import { rich } from '../lib/rich';
+import { icon } from '../lib/icons';
+
+interface Props {
+  label?: string;
+  paragraphs: string[];
+  heading?: boolean;
+  class?: string;
+}
+const { label, paragraphs, heading = false, class: cls = '' } = Astro.props;
+const svgAttrs = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
+const Label = heading ? 'h2' : 'p';
+---
+
+<aside class={`flex gap-4 rounded-r-xl border border-l-4 border-line border-l-navy bg-white p-6 max-md:p-5 ${cls}`}>
+  <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sky text-navy">
+    <svg width="20" height="20" set:html={icon('shield')} {...svgAttrs} />
+  </span>
+  <div class="min-w-0 flex-1">
+    {label && <Label class="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-navy">{label}</Label>}
+    {paragraphs.map((p) => <p class="t-body mb-2 max-w-none! text-body last:mb-0" set:html={rich(p)} />)}
+  </div>
+</aside>

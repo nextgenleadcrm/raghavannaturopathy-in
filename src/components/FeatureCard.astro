@@ -1,0 +1,22 @@
+---
+// One numbered card of a disease section: icon tile, heading and its blocks.
+import SubBlock from './SubBlock.astro';
+import { icon } from '../lib/icons';
+import type { Lang } from '../i18n';
+
+interface Props { lang: Lang; card: { head: any; parts: any[] }; cols?: boolean }
+const { lang, card: c, cols = false } = Astro.props;
+const svgAttrs = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
+---
+
+<article class="feature-card group flex gap-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-navy/30 hover:shadow-md max-md:p-5">
+  {c.head.icon && (
+    <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-mist text-navy transition group-hover:bg-navy group-hover:text-white">
+      <svg width="22" height="22" set:html={icon(c.head.icon)} {...svgAttrs} />
+    </span>
+  )}
+  <div class="min-w-0 flex-1">
+    {c.head.heading && <h3 class="t-h3 mb-3 text-navy">{c.head.heading}</h3>}
+    {c.parts.map((p: any) => <SubBlock lang={lang} sub={p} cols={cols} />)}
+  </div>
+</article>

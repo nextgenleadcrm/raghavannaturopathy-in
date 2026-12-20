@@ -1,0 +1,55 @@
+---
+// Medical Disclaimer body, in any language. Main URL: src/pages/medical-disclaimer.astro. The language comes from the site (src/i18n/site.json).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+import { rich } from '../lib/rich';
+import type { Lang } from '../i18n';
+import { getContent } from '../i18n/pages';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+// Text comes from src/content/<lang>/pages/disclaimer.json (editable in /cms/).
+const disclaimer = getContent(lang, 'pages/disclaimer');
+---
+
+<BaseLayout lang={lang} path="/medical-disclaimer/" title={disclaimer.meta.title} description={disclaimer.meta.description}>
+  <article class="mx-auto w-full max-w-[1180px] px-6 py-10 text-[15px] leading-relaxed text-body max-md:px-4 max-md:py-7 md:text-base md:leading-[1.75]">
+    {disclaimer.draft && (
+      <div class="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <Fragment set:html={rich(disclaimer.draft)} />
+      </div>
+    )}
+
+    <h1 class="t-h1 mb-2 text-navy">{disclaimer.title}</h1>
+    <p class="mb-8 text-sm text-gray-500">{disclaimer.lastUpdatedLabel} {disclaimer.lastUpdated}</p>
+
+    <div class="mb-8 rounded-lg border-l-4 border-red-600 bg-red-50 px-5 py-4 text-red-900">
+      <p class="mb-2 font-bold">{disclaimer.emergency.title}</p>
+      <p>{disclaimer.emergency.text}</p>
+    </div>
+
+    {
+      disclaimer.sections.map((s) => (
+        <section class="mb-8">
+          <h2 class="t-h2 mb-3 text-navy">{s.heading}</h2>
+          {s.before?.map((p) => (
+            <p class="mb-3">
+              <Fragment set:html={rich(p)} />
+            </p>
+          ))}
+        </section>
+      ))
+    }
+
+    <section class="mb-2">
+      <h2 class="t-h2 mb-3 text-navy">{disclaimer.questions.heading}</h2>
+      <p>
+        {disclaimer.questions.text}
+        <a href={site.whatsappUrl} class="font-semibold text-navy underline underline-offset-4" target="_blank" rel="noopener noreferrer">{disclaimer.questions.phone}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

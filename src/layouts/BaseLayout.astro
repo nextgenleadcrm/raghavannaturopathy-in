@@ -1,0 +1,134 @@
+---
+import { url } from '../lib/url';
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Header from '../components/Header.astro';
+import ChatWidget from '../components/ChatWidget.tsx';
+import Footer from '../components/Footer.astro';
+import { site, diseaseNav, mainNav, clinics, socialLinks } from '../config/site';
+import { shareImage, DEFAULT_SHARE } from '../lib/img';
+import { defaultLang, group, languages, t, type Lang } from '../i18n';
+import { getContent, pageUrl, publishedLangs } from '../i18n/pages';
+
+interface Props {
+  lang: Lang;
+  // The page's path without the language prefix, for example "/kidney/".
+  path: string;
+  title: string;
+  description?: string;
+  // A photo for link previews (a path in public/images); without it the default share image is used.
+  image?: string;
+  // Extra schema.org data for this page (for example FAQPage), added as JSON-LD.
+  jsonLd?: Record<string, unknown>[];
+  // Keep the page out of search results (the 404 page): no canonical or language links either.
+  noindex?: boolean;
+  // The page starts with a navy section (home, disease pages): the header starts navy too, with no white flash.
+  darkTop?: boolean;
+}
+
+const { lang, path, title, description = '', image, jsonLd = [], noindex = false, darkTop = false } = Astro.props;
+const settings = getContent(lang, 'settings');
+
+// Link previews (WhatsApp, Facebook, X): Open Graph and Twitter tags (plan F1).
+const fullTitle = `${title} | ${site.name}`;
+const shareSrc = new URL(url(shareImage(image)), Astro.site).href;
+const homeUrl = new URL(pageUrl(lang, '/'), Astro.site).href;
+
+// Clinic details for search engines on Home and Contact (plan F2). No opening hours: not given yet.
+const clinicData =
+  path === '/' || path === '/contact/'
+    ? clinics.map((c) => ({
+        '@context': 'https://schema.org',
+        '@type': 'MedicalClinic',
+        name: c.name,
+        url: homeUrl,
+        logo: new URL(url('/icons/icon-512.png'), Astro.site).href,
+        image: new URL(url(DEFAULT_SHARE), Astro.site).href,
+        ...(c.telephone ? { telephone: c.telephone } : {}),
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: c.streetAddress,
+          addressLocality: c.addressLocality,
+          addressRegion: 'Bihar',
+          postalCode: c.postalCode,
+          addressCountry: 'IN',
+        },
+        sameAs: socialLinks.map((s) => s.href),
+      }))
+    : [];
+const structured = [...clinicData, ...jsonLd];
+// JSON-LD inside <script>: escape "<" so text can never close the tag.
+const ld = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
+
+// Languages this page is published in. The hreflang links and the language links in the
+// header appear only when there is more than one.
+const pageLangs = publishedLangs(path);
+const absolute = (l: Lang) => new URL(pageUrl(l, path), Astro.site).href;
+
+const header = {
+  homeHref: pageUrl(lang, '/'),
+  logoSrc: url('/images/logo.webp'),
+  brandName: site.brandName,
+  mainNav: mainNav.map((n) => ({ label: t(lang, `nav.${n.key}`), href: pageUrl(lang, n.href) })),
+  diseaseNav: diseaseNav.map((n) => ({ label: t(lang, `nav.${n.key}`), href: pageUrl(lang, n.href) })),
+  bookingHref: site.whatsappUrl,
+  // No language link on pages outside the page list (the 404 page).
+  languages: (noindex ? [] : pageLangs)
+    .filter((l) => l !== lang)
+    .map((l) => ({ lang: l, label: languages[l].name, href: pageUrl(l, path) })),
+  text: {
+    logoAlt: t(lang, 'common.logoAlt'),
+    menu: t(lang, 'header.menu'),
+    mainNavLabel: t(lang, 'header.mainNavLabel'),
+    diseases: t(lang, 'nav.diseases'),
+    booking: settings.bookingLabel,
+    call: t(lang, 'common.call'),
+  },
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Icons from the clinic's lotus mark (scripts/brand-assets.mjs); the old favicon files were Astro's default logo. -->
+    <link rel="icon" type="image/png" sizes="32x32" href={url("/icons/icon-32.png")} />
+    <link rel="apple-touch-icon" href={url("/icons/icon-180.png")} />
+    <link rel="manifest" href={url("/manifest.webmanifest")} />
+    <meta name="theme-color" content="#2e3192" />
+    <!-- Self-hosted fonts (astro.config.mjs `fonts`). Google serves them as variable fonts, one file per
+         family and style; preload the upright body and heading files, which every page uses first. -->
+    <Font cssVariable="--font-roboto" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-archivo" preload />
+    {lang === 'hi' && <Font cssVariable="--font-devanagari" preload />}
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={absolute(lang)} />}
+    {!noindex && pageLangs.length > 1 && pageLangs.map((l) => <link rel="alternate" hreflang={l} href={absolute(l)} />)}
+    {!noindex && pageLangs.length > 1 && <link rel="alternate" hreflang="x-default" href={absolute(defaultLang)} />}
+    <title>{fullTitle}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={absolute(lang)} />
+    <meta property="og:locale" content={lang === 'hi' ? 'hi_IN' : 'en_IN'} />
+    <meta property="og:image" content={shareSrc} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareSrc} />
+    {structured.map((o) => <script type="application/ld+json" set:html={ld(o)} />)}
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <Header {...header} dark={darkTop} />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    {import.meta.env.PUBLIC_CHAT_ENABLED === 'true' && <ChatWidget client:idle text={group(lang, 'chat')} />}
+  </body>
+</html>

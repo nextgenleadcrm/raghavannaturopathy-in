@@ -1,0 +1,59 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+<!-- Login for the content editor (/cms/). Not linked from the site. -->
+<!-- The check runs in the browser, so it only keeps casual visitors out. It is not real security. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Admin login | Raghavan Naturopathy</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f2f3f7; font-family: 'Roboto', 'Noto Sans Devanagari', system-ui, sans-serif; color: #333031; }
+      form { background: #fff; padding: 28px; border-radius: 10px; width: min(360px, 90vw); box-shadow: 0 6px 24px rgba(46, 49, 146, 0.08); }
+      h1 { margin: 0 0 18px; font-size: 20px; color: #231f20; }
+      label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+      input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px 12px; border: 1px solid #d5d7ea; border-radius: 6px; font-size: 15px; }
+      button { width: 100%; padding: 11px; border: 0; border-radius: 6px; background: #2e3192; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+      button:hover { background: #3a3da3; }
+      #error { color: #b91c1c; font-size: 14px; min-height: 20px; margin: 4px 0 0; }
+    </style>
+  </head>
+  <body>
+    <form id="login" autocomplete="off">
+      <h1>Content editor login</h1>
+      <label>Username <input id="user" name="username" type="text" required autofocus /></label>
+      <label>Password <input id="pass" name="password" type="password" required /></label>
+      <button type="submit">Log in</button>
+      <p id="error" role="alert"></p>
+    </form>
+    <script is:inline define:vars={{ base }}>
+      // SHA-256 of the password. The default is "admin"; change it by replacing this hash.
+      const USER = 'admin';
+      const PASS_SHA256 = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
+
+      async function sha256Hex(text) {
+        const bytes = new TextEncoder().encode(text);
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      document.getElementById('login').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const user = document.getElementById('user').value.trim();
+        const pass = document.getElementById('pass').value;
+        const error = document.getElementById('error');
+        const ok = user === USER && (await sha256Hex(pass)) === PASS_SHA256;
+        if (ok) {
+          sessionStorage.setItem('cms-auth', 'ok');
+          location.href = base + 'cms/index.html';
+        } else {
+          error.textContent = 'Username or password is wrong.';
+          document.getElementById('pass').value = '';
+        }
+      });
+    </script>
+  </body>
+</html>

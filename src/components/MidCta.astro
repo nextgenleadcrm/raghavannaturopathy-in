@@ -1,0 +1,28 @@
+---
+// Slim call-to-action card placed in the middle of a long disease page.
+import { callLink, waLink } from '../lib/contact';
+import { t, type Lang } from '../i18n';
+import { getContent } from '../i18n/pages';
+
+interface Props {
+  lang: Lang;
+  message?: string;
+}
+const { lang, message } = Astro.props;
+const { bookingLabel } = getContent(lang, 'settings');
+---
+
+<aside class="mb-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-sky bg-mist px-6 py-5">
+  <div>
+    <p class="text-lg font-bold text-title">{t(lang, 'midCta.heading')}</p>
+    <p class="text-sm text-body">{t(lang, 'midCta.text')}</p>
+  </div>
+  <div class="flex flex-wrap gap-3">
+    <a href={waLink(message)} target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded bg-navy px-4 py-2 text-sm font-bold text-white no-underline hover:bg-navy-hover">
+      {bookingLabel}
+    </a>
+    <a href={callLink} class="inline-flex items-center rounded border border-navy px-4 py-2 text-sm font-bold text-navy no-underline hover:bg-navy/5">
+      {t(lang, 'common.call')}
+    </a>
+  </div>
+</aside>

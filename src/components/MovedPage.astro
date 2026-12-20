@@ -1,0 +1,29 @@
+---
+// A page that lives on the other language's site (docs/plan/12-hindi-site-split.md). Static hosting
+// (GitHub Pages) has no server redirects, so this page sends the browser on at once and tells search
+// engines where the page is now (canonical link, noindex). The only text is the new address itself.
+interface Props {
+  // Full address of the page on the other site.
+  to: string;
+  lang: string;
+}
+const { to, lang } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={to} />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <title>{to}</title>
+    <script is:inline define:vars={{ to }}>
+      location.replace(to);
+    </script>
+  </head>
+  <body>
+    <p><a href={to}>{to}</a></p>
+  </body>
+</html>

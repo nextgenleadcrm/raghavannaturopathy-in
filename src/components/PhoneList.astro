@@ -1,0 +1,19 @@
+---
+// A clinic's phone numbers as tap-to-call links. The numbers come from src/config/site.ts
+// (clinicPhones, set in src/content/settings.json), so the footer and the Contact page always match.
+// Props: clinic ("patna" or "purnia"), linkClass (classes for each number's link), class (for the list).
+import { clinicPhones, formatPhone, telHref, type ClinicKey } from '../config/site';
+
+interface Props {
+  clinic: ClinicKey;
+  linkClass?: string;
+  class?: string;
+}
+const { clinic, linkClass = '', class: cls = '' } = Astro.props;
+---
+
+<ul class={`flex flex-wrap gap-x-2 gap-y-1 ${cls}`}>
+  {clinicPhones[clinic].map((n) => (
+    <li><a href={telHref(n)} class={linkClass}>{formatPhone(n)}</a></li>
+  ))}
+</ul>

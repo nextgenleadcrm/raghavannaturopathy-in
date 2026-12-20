@@ -1,0 +1,12 @@
+{
+  "lang": "hi",
+  "sites": {
+    "en": "https://raghavannaturopathy.com",
+    "hi": "https://raghavannaturopathy.in"
+  },
+  "onlyIn": {
+    "/liver/": [
+      "hi"
+    ]
+  }
+}

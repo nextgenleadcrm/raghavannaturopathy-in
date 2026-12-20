@@ -1,0 +1,135 @@
+---
+// About page body, in any language. Main URL: src/pages/about.astro. The language comes from the site (src/i18n/site.json).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutProfile from '../components/AboutProfile.astro';
+import { site } from '../config/site';
+import type { Lang } from '../i18n';
+import { getContent, pageUrl } from '../i18n/pages';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+// Text comes from src/content/<lang>/pages/about.json (editable in /cms/).
+// A file with a "profile" section (English) gets the founder-profile layout in AboutProfile.astro;
+// the Hindi file keeps the layout below until it has the same sections.
+const about = getContent(lang, 'pages/about');
+const { bookingLabel } = getContent(lang, 'settings');
+---
+
+<BaseLayout lang={lang} path="/about/" title={about.meta.title} description={about.meta.description}>
+  {about.profile ? <AboutProfile lang={lang} about={about} /> : (
+  <div class="mx-auto w-full max-w-[1180px] px-6 py-10 max-md:px-4 max-md:py-7">
+    <!-- Hero -->
+    <section class="mb-6 rounded-2xl bg-gradient-to-br from-sky to-white px-8 py-10 shadow-sm max-md:px-5 max-md:py-7">
+      <h1 class="t-h1 mb-4 text-navy">
+        {about.title}
+      </h1>
+      <p class="t-body max-w-[820px] text-body">
+        {about.intro}
+      </p>
+    </section>
+
+    <!-- Approach -->
+    <section id="approach" class="mb-6 rounded-xl border border-gray-200 bg-white p-7 shadow-sm max-md:p-5">
+      <h2 class="t-h2 mb-2 text-navy">{about.approach.heading}</h2>
+      <div class="mb-4 h-1 w-14 rounded bg-navy"></div>
+      <p class="t-body text-body">
+        {about.approach.text}
+      </p>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="mb-6">
+      <h2 class="t-h2 mb-2 text-navy">{about.services.heading}</h2>
+      <div class="mb-5 h-1 w-14 rounded bg-navy"></div>
+      <div class="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
+        {
+          about.services.items.map((s) => (
+            <a
+              href={pageUrl(lang, s.href)}
+              class="group flex items-start gap-3 rounded-xl border border-gray-200 border-l-4 border-l-navy bg-white p-5 no-underline shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <span class="mt-0.5 shrink-0 text-navy">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="9 12 11 14 15 10" />
+                </svg>
+              </span>
+              <span class="text-[14px] leading-relaxed text-body">
+                <strong class="block text-[15px] text-title group-hover:text-navy">{s.title}</strong>
+                {s.text}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Team + facilities -->
+    <section class="mb-6 grid grid-cols-2 gap-6 max-md:grid-cols-1">
+      <div id="team" class="rounded-xl border border-gray-200 bg-white p-7 shadow-sm max-md:p-5">
+        <h2 class="t-h2 mb-2 text-navy">{about.team.heading}</h2>
+        <div class="mb-4 h-1 w-14 rounded bg-navy"></div>
+        <ul class="flex flex-col gap-3">
+          {
+            about.team.items.map((name) => (
+              <li class="flex items-center gap-3 text-[14.5px] text-body">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-sky text-navy">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </span>
+                {name}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div id="facilities" class="rounded-xl border border-gray-200 bg-white p-7 shadow-sm max-md:p-5">
+        <h2 class="t-h2 mb-2 text-navy">{about.facilities.heading}</h2>
+        <div class="mb-4 h-1 w-14 rounded bg-navy"></div>
+        <ul class="flex flex-col gap-3">
+          {
+            about.facilities.items.map((name) => (
+              <li class="flex items-center gap-3 text-[14.5px] text-body">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-sky text-navy">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+                {name}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- Purpose -->
+    <section id="purpose" class="mb-6 rounded-xl border border-gray-200 bg-white p-7 shadow-sm max-md:p-5">
+      <h2 class="t-h2 mb-2 text-navy">{about.purpose.heading}</h2>
+      <div class="mb-4 h-1 w-14 rounded bg-navy"></div>
+      <p class="t-body text-body">
+        {about.purpose.text}
+      </p>
+    </section>
+
+    <!-- Welcome strip -->
+    <section class="rounded-xl bg-navy px-7 py-6 text-center text-white max-md:px-5">
+      <p class="mb-4 text-[16px] font-semibold leading-relaxed">
+        {about.welcome}
+      </p>
+      <a
+        href={site.whatsappUrl}
+        class="inline-flex items-center rounded bg-white px-4 py-2 text-sm font-bold text-navy no-underline hover:bg-sky"
+       target="_blank" rel="noopener noreferrer">
+        {bookingLabel}
+      </a>
+    </section>
+  </div>
+  )}
+</BaseLayout>
